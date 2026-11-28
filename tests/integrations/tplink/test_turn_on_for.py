@@ -256,6 +256,25 @@ async def test_a_smart_device_error_on_the_add_rejects_the_target(hass, setup_pr
     assert raised.value.translation_placeholders == {"summary": "switch.plug: error"}
 
 
+async def test_a_failed_add_warns_the_device_may_be_switched_with_no_timer(hass, setup_production, caplog):
+    rig = iot_rig(hass)
+    wire = rig.wire
+
+    def reply(request: dict) -> dict:
+        found = wire(request)
+        if "add_rule" in found.get("count_down", {}):
+            found["count_down"]["add_rule"] = {"err_code": -1, "err_msg": "module not support"}
+        return found
+
+    rig.query.side_effect = reply
+
+    with pytest.raises(HomeAssistantError):
+        await call(hass, SERVICE, {"entity_id": "switch.plug", "duration": 5})
+
+    assert "so the device may be switched with no timer running" in caplog.text
+    assert "so HA may show the old values" not in caplog.text
+
+
 async def test_labs_off_the_iot_plug_runs(hass, setup_production):
     iot_rig(hass, "switch.plug")
 

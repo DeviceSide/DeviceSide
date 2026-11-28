@@ -5,7 +5,7 @@ from homeassistant.core import HomeAssistant
 
 from .addressing import unsupported_reason
 from .classes import IOT_LIGHT, IOT_LIGHT_NOT_BUILT, TIMER_CAPABILITIES
-from .protocol import TIMER_LIMITS, set_with_timer, target_lock
+from .protocol import TIMER_FAILED_CONSEQUENCE, TIMER_LIMITS, set_with_timer, target_lock
 from ...core.adapter import Adapter
 from ...core.models import EntityResult, Target, TimedRequest
 from ...core.scope import AdapterScope, verified
@@ -27,6 +27,10 @@ class TpLinkTurnOffFor(Adapter[TimedRequest]):
         not_built={IOT_LIGHT: IOT_LIGHT_NOT_BUILT},
         confirmable=True,
     )
+
+    @property
+    def consequence(self) -> str:
+        return TIMER_FAILED_CONSEQUENCE
 
     def supports(self, hass: HomeAssistant, request: TimedRequest, target: Target) -> str | None:
         return super().supports(hass, request, target) or unsupported_reason(target)

@@ -12,6 +12,7 @@ already on leaves it; the clear always runs, because a spent rule blocks the nex
 
 import asyncio
 import logging
+import weakref
 from dataclasses import dataclass
 from typing import Any
 
@@ -33,6 +34,10 @@ TIMER_LIMITS = DurationLimits(min_s=1, max_s=86400, step_s=1)
 _RULE_NAME = "deviceside"
 
 _LOCKS_KEY = "tplink_target_locks"
+
+# What a failed clear or add leaves: the switch already made, no timer running. The adapters' consequence says it
+# in place of the shared COMMAND one, "so HA may show the old values".
+TIMER_FAILED_CONSEQUENCE = "so the device may be switched with no timer running"
 
 
 class DeviceError(Exception):
@@ -60,8 +65,13 @@ def target_lock(hass: Any, target: Target) -> asyncio.Lock:
     """One lock per target, passed to gather() as its `hold`, so the switch, clear and add of one call stay together
     and are taken before a concurrency slot: another call's clear can't land between this call's clear and add, which
     the device would answer with -10, and a call waiting on a busy device holds no slot another device could use."""
-    locks = get_runtime(hass).integration_state.setdefault(_LOCKS_KEY, {})
-    return locks.setdefault(target.entity_id, asyncio.Lock())
+    # Weak values: a lock lives while a call holds or awaits it, so two concurrent calls share one and an idle
+    # target's is dropped, with no growth over the entities ever targeted.
+    locks = get_runtime(hass).integration_state.setdefault(_LOCKS_KEY, weakref.WeakValueDictionary())
+    lock = locks.get(target.entity_id)
+    if lock is None:
+        lock = locks[target.entity_id] = asyncio.Lock()
+    return lock
 
 
 def _whole(value: Any) -> int | None:
