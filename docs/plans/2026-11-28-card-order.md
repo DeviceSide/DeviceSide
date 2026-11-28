@@ -41,7 +41,8 @@ This plan reverses that restoration.
 7. `docs/design.md` ~264: "the integrations' order is `registry.CARD_ORDER`", copy clause gone. CONTRIBUTING / the
    new-integration docs: rg for `column_order` and say a new integration's PR adds its key to `CARD_ORDER` (repo
    maintainer review, which a new integration needs anyway).
-8. Regenerated output (`gen_compat.py`, `gen_features.py`) must come out byte-identical: order is unchanged.
+8. Regenerated output (`gen_compat.py`, `gen_features.py`) is regenerated: Matter moves ahead of Shelly (Decision 1), and
+   that swap is the only diff.
 
 Ownership: this PR touches every bundle's `devices.yaml` (one deleted line each), so owner-notice will name the
 integration maintainers once. Per the maintainer rules, ask Jason how to handle that notice before the push.
@@ -55,9 +56,16 @@ Land this first on its own `wt/card-order` branch. #664 then merges main, drops 
 ## Verification
 
 - `.venv/bin/pytest -n auto --transcripts=check`
-- `scripts/gen_compat.py --check`, `scripts/gen_features.py --check`, `scripts/check_docs.py`: no diff in generated files.
+- `scripts/gen_compat.py`, `scripts/gen_features.py`, then `--check` and `scripts/check_docs.py`: the regenerated files show only Matter before Shelly.
 - `rg column_order` returns nothing.
 - Negative check: remove a key from `CARD_ORDER` locally; `test_card_order` and `gen_features` both fail naming it.
+
+## Decisions
+
+1. (Jason, 2026-11-28) Card order is popularity order: Zigbee2MQTT and ZHA pinned first and second, the rest by HA
+   analytics active installs (matter 249,397; shelly 150,405; hue 93,105; tplink 81,356; zwave_js 47,323; control4 478).
+   `CARD_ORDER` = zigbee2mqtt, zha, matter, shelly, hue, control4. #664 inserts tplink between hue and control4;
+   wt/zwave-js inserts zwave_js after tplink. No test reads live analytics.
 
 ## Coordination
 

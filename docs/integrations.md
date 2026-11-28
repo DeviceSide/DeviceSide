@@ -6,9 +6,9 @@ page, with its limits and what DeviceSide changes in your setup:
 <!-- integrations:start -->
 - [Zigbee2MQTT](integrations/zigbee2mqtt/index.md)
 - [ZHA](integrations/zha/index.md)
+- [Matter](integrations/matter/index.md)
 - [Shelly](integrations/shelly/index.md)
 - [Hue](integrations/hue/index.md)
-- [Matter](integrations/matter/index.md)
 - [Control4](integrations/control4/index.md)
 <!-- integrations:end -->
 
