@@ -261,7 +261,7 @@ feature.
 - **Waiting.** An integration whose classes wait on a report (Z2M's bridge/devices) says so through
   `IntegrationInfo.capability_ready`; the form waits on it for at most 10 s, then shows what it has.
 - **Features.** The features and their actions are `features.py`'s, which the README's cards read too; the integrations'
-  order is `registry.CARD_ORDER`, a copy of the bundles' `column_order` that `tests/test_card_order.py` keeps equal.
+  order is `registry.CARD_ORDER`.
 
 ## Release gates
 

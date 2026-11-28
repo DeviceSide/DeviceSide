@@ -163,6 +163,7 @@ Every code pull request follows these steps:
        bundle)
      - `pyproject.toml` and `uv.lock`: any library its tests need, added with `uv add --dev <lib>` (CI installs with
        `uv sync --locked`)
+     - `custom_components/deviceside/core/registry.py`: your key in `CARD_ORDER`, before `control4`
      - only if it adds a user option: `const.py`, `config_flow.py` (the options form), `translations/en.json` under
        `custom_components/deviceside/`, and `__init__.py` and `core/runtime.py` too if core reads it; an option only
        your integration reads, your `setup` reads from the entry (as Zigbee2MQTT's `lifecycle.py` does)
