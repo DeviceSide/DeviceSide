@@ -47,7 +47,7 @@ def smart_requests(delay: int) -> list:
         query_call({"remove_countdown_rules": {"remove_all": True}}),
         query_call({"add_countdown_rule": {"enable": True, "delay": delay, "desired_states": {"on": not ON}}}),
         # Never null params for the rules: a P110 answers -1008.
-        query_call({"get_device_info": None, "get_countdown_rules": {}}),
+        query_call({"get_device_info": None, "get_countdown_rules": {"start_index": 0}}),
     ]
 
 
@@ -273,6 +273,25 @@ async def test_a_failed_add_warns_the_device_may_be_switched_with_no_timer(hass,
 
     assert "so the device may be switched with no timer running" in caplog.text
     assert "so HA may show the old values" not in caplog.text
+
+
+async def test_a_smart_read_answered_with_an_error_code_is_a_failed_read_back(hass, setup_production):
+    # A multi-request returns the device's error as the method's result (python-kasa), here -1008 PARAMS.
+    allow_labs(hass)
+    rig = smart_rig(hass)
+    wire = rig.wire
+
+    def reply(request: dict) -> dict:
+        found = wire(request)
+        if "get_countdown_rules" in request:
+            found["get_countdown_rules"] = -1008
+        return found
+
+    rig.query.side_effect = reply
+
+    response = await call(hass, SERVICE, {"entity_id": "switch.plug", "duration": 5})
+
+    assert response == {"switch.plug": {**SENT, "detail": "readback_failed"}}
 
 
 async def test_labs_off_the_iot_plug_runs(hass, setup_production):

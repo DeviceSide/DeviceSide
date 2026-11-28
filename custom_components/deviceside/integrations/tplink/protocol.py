@@ -98,7 +98,8 @@ async def _iot_query(device: Any, *calls: tuple[str, str, dict]) -> list[dict]:
 
 
 async def _smart_query(device: Any, *calls: tuple[str, dict | None]) -> list[Any]:
-    """One SMART request of `calls` (method, params); python-kasa raises the device's error."""
+    """One SMART request of `calls` (method, params). A single request raises the device's error; in a multi-request
+    python-kasa swallows it and returns the SmartErrorCode as that method's result, so a caller checks its type."""
     reply = await device.protocol.query(dict(calls))
     return [reply.get(method) for method, _ in calls]
 
@@ -161,9 +162,15 @@ async def read_held(target: Target) -> Held:
     if family(device) == "iot":
         rules, sysinfo = await _iot_query(device, ("count_down", "get_rules", {}), ("system", "get_sysinfo", {}))
         return _iot_held(device, rules, sysinfo)
-    # Never null params for the rules: a P110 answers -1008.
-    info, rules = await _smart_query(device, ("get_device_info", None), ("get_countdown_rules", {}))
-    return _smart_held(info or {}, rules or {})
+    # A P110 answers -1008 to `params: null` (`tapo`: tapo_request.rs, EmptyObjectParams, sends {}), and python-kasa
+    # drops empty params from a request, so {} would go out omitted. {"start_index": 0} is what python-kasa's own
+    # fixture dumper sends (devtools/helpers/smartrequests.py, GetRulesParams) and survives that strip.
+    info, rules = await _smart_query(device, ("get_device_info", None), ("get_countdown_rules", {"start_index": 0}))
+    for method, part in (("get_device_info", info), ("get_countdown_rules", rules)):
+        if not isinstance(part, dict):
+            # A multi-request returns the device's error code as the result, not an exception.
+            raise DeviceError(f"{method}: error {part}" if part is not None else f"{method}: no reply")
+    return _smart_held(info, rules)
 
 
 async def set_with_timer(adapter: Adapter, target: Target, on: bool, duration_s: float) -> EntityResult:

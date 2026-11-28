@@ -195,7 +195,7 @@ class SmartWire:
                 raise FakeDeviceError("Error code: -1901")
             self.rules.append({"id": "C1", **params, "remain": params["delay"]})
         elif method == "get_countdown_rules":
-            if params is None:
+            if not params:  # python-kasa omits empty params, and a P110 answers an absent one -1008
                 raise FakeDeviceError("Error code: -1008")
             return {
                 "countdown_rule_max_count": 1,

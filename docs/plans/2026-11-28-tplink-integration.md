@@ -116,7 +116,7 @@ Every step must not: mark the PR ready, merge, start the next step, or change an
    absent rules, plus its transcript.
 4. **Docs and shared regen** (implementer `opus`: user-facing text). Bundle `docs/integrations/tplink/`: `index.md`
    in Hue's shape, a `###` per class under `## Device classes`, no levels. Also a line that Tapo auto-off is core's
-   entities, and the point that a manual off cancels a Kasa countdown (probe §3). `internals.md`: the calls table above,
+   entities, the point that a manual off cancels a Kasa countdown (probe §3), and that a failed timed call may still have switched the device (the switch goes first and has no rollback). `internals.md`: the calls table above,
    the probe's findings, the python-kasa namespace finding, and that SMART switch behavior is unsourced, all cited.
    `devices.yaml`: card phrases, sections, models (KP115 tested). Then `docs/word-budgets.yaml` lines,
    `scripts/gen_features.py` `NO_PATH` for the smooth rows on tplink with a comment each, and `docs/integrations.md`'s

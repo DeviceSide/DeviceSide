@@ -1376,6 +1376,110 @@
     "clamped_to": null,
     "classes": "smart_plug",
     "data": null,
+    "detail": "readback_failed",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "sent"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "set_device_info": {
+        "device_on": false
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "set_device_info": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "remove_countdown_rules": {
+        "remove_all": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "remove_countdown_rules": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "add_countdown_rule": {
+        "delay": 5,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "add_countdown_rule": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "get_countdown_rules": {
+        "start_index": 0
+       },
+       "get_device_info": null
+      }
+     ],
+     {}
+    ],
+    {
+     "get_countdown_rules": -1008,
+     "get_device_info": {
+      "device_on": false
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "smart_plug",
+    "data": null,
     "detail": "timer_not_reported",
     "entity_id": "switch.plug",
     "integration": "tplink",
@@ -1441,7 +1545,9 @@
      "tplink.Protocol.query",
      [
       {
-       "get_countdown_rules": {},
+       "get_countdown_rules": {
+        "start_index": 0
+       },
        "get_device_info": null
       }
      ],
@@ -2010,7 +2116,9 @@
      "tplink.Protocol.query",
      [
       {
-       "get_countdown_rules": {},
+       "get_countdown_rules": {
+        "start_index": 0
+       },
        "get_device_info": null
       }
      ],
@@ -2434,7 +2542,9 @@
      "tplink.Protocol.query",
      [
       {
-       "get_countdown_rules": {},
+       "get_countdown_rules": {
+        "start_index": 0
+       },
        "get_device_info": null
       }
      ],
@@ -2550,7 +2660,9 @@
      "tplink.Protocol.query",
      [
       {
-       "get_countdown_rules": {},
+       "get_countdown_rules": {
+        "start_index": 0
+       },
        "get_device_info": null
       }
      ],
@@ -2666,7 +2778,9 @@
      "tplink.Protocol.query",
      [
       {
-       "get_countdown_rules": {},
+       "get_countdown_rules": {
+        "start_index": 0
+       },
        "get_device_info": null
       }
      ],
