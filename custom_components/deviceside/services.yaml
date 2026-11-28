@@ -7,6 +7,8 @@ turn_on_for:
         integration: mqtt
       - domain: [light, switch]
         integration: shelly
+      - domain: [light, switch]
+        integration: tplink
       - domain: light
         integration: zha
   fields:
@@ -102,6 +104,8 @@ turn_off_for:
         integration: mqtt
       - domain: [light, switch]
         integration: shelly
+      - domain: [light, switch]
+        integration: tplink
   fields:
     duration: *duration
 

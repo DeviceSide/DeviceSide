@@ -126,6 +126,17 @@ the automation editor. Because features run on the device, timers still work if 
 - [other brands' lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/hue/index.md#other-brands):
   🟡 smooth brightness/saturation changes, set attributes while off, set scene while off, get attributes
 
+**[TP-Link](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md)**
+
+- [Kasa plugs and switches](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#kasa-plugs-and-switches):
+  🟢 turn on with timer, turn off with timer
+- [Kasa strip outlets](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#kasa-strip-outlets),
+  [Tapo hub switches](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#tapo-hub-switches),
+  [Tapo lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#tapo-lights),
+  [Tapo plugs and switches](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#tapo-plugs-and-switches),
+  [Tapo strip outlets](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#tapo-strip-outlets):
+  ⚪ turn on with timer, turn off with timer
+
 **[Control4](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md)**
 
 - [lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md#control4-lights): ⚪

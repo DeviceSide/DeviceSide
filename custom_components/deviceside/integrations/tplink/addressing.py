@@ -15,9 +15,10 @@ from ...core.models import Target
 
 
 def legacy_device_id(device: Any) -> str:
-    """Core's `legacy_device_id` (tplink/__init__.py): python-kasa's plug ids are prefixed with the mac
-    (`<mac>_<id>`), and the unique_id of the primary `state` entity, the switch, is the part after it
-    (tplink/entity.py, `_get_feature_unique_id`)."""
+    """Core's `legacy_device_id` (tplink/__init__.py), the unique_id of the primary `state` entity, the switch
+    (tplink/entity.py, `_get_feature_unique_id`). python-kasa's IOT device_id is the device's mac, except an IOT strip
+    socket's, `<mac>_<child_id>` (kasa/iot/iotdevice.py, kasa/iot/iotstrip.py `IotStripPlug.device_id`); core drops
+    the mac prefix, so a socket's is its child id. A SMART device's is its own id, which has no underscore."""
     device_id: str = device.device_id
     if "_" not in device_id:
         return device_id

@@ -23,7 +23,7 @@ from typing import Any
 from homeassistant.const import Platform
 
 from ...const import DOCS_URL
-from ...core.scope import NotBuilt
+from ...core.scope import NotBuilt, labs, verified
 
 IOT_PLUG = "iot_plug"
 IOT_STRIP_OUTLET = "iot_strip_outlet"
@@ -57,6 +57,14 @@ IOT_LIGHT_NOT_BUILT = NotBuilt(
     reason="Its countdown namespace isn't known: python-kasa's own module queries one a KP115 doesn't serve, and no "
     "source or probe covers a Kasa bulb or dimmer",
     source=DOCS_URL + "docs/integrations/tplink/internals.md",
+)
+
+
+# turn_on_for and turn_off_for's classes: the IOT plug's call is the one the KP115's probe proved, which the release's
+# rig run records (docs/integrations/tplink/internals.md); the rest are unprobed or unsourced and stay in Labs until a
+# pass is on record (docs/evidence.md, The Labs flag).
+TIMER_CAPABILITIES = verified(IOT_PLUG) | labs(
+    IOT_STRIP_OUTLET, SMART_PLUG, SMART_STRIP_CHILD, SMART_HUB_CHILD, SMART_LIGHT
 )
 
 

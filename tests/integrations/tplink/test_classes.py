@@ -12,16 +12,19 @@ from custom_components.deviceside.integrations.tplink.addressing import unsuppor
 
 from ...fixtures.tplink import (
     IOT_ID,
+    MAC,
     SMART_ID,
     DeviceType,
     add_tplink_entity,
     iot_device,
+    iot_outlet,
     smart_device,
     tplink_entry,
 )
 
-# Core's unique_ids (tplink/entity.py, tplink/light.py): a switch's is the legacy device id (an IOT plug's "<mac>_<id>"
-# shortened to its id); a light's the mac without colons, unless it has a parent or children, or is an IOT dimmer.
+# Core's unique_ids (tplink/entity.py, tplink/light.py): a switch's is the legacy device id (python-kasa's IOT
+# device_id is the mac; a strip socket's, "<mac>_<child_id>", is shortened to its child id); a light's is the mac
+# without colons, unless it has a parent or children, or is an IOT dimmer.
 MAC_ID = "AABBCCDDEEFF"
 
 
@@ -47,15 +50,14 @@ def _smart(device_type, parent=None, device_id=SMART_ID):
 
 @pytest.mark.parametrize("device_type", [DeviceType.Plug, DeviceType.WallSwitch])
 def test_an_iot_plug_or_wall_switch_is_iot_plug(hass, device_type):
-    target = _place(hass, "switch.plug", IOT_ID, _iot(device_type))
+    target = _place(hass, "switch.plug", MAC, _iot(device_type))
     assert INTEGRATION.capability(hass, target) == "iot_plug"
     assert unsupported_reason(target) is None
 
 
 def test_an_iot_strip_outlet_is_its_own_class(hass):
     strip = _iot(DeviceType.Strip)
-    outlet = _iot(DeviceType.StripSocket, parent=strip)
-    outlet.device_id = f"{strip.mac}_{IOT_ID}01"
+    iot_outlet(AsyncMock(), strip, f"{IOT_ID}01")
     entry, _ = tplink_entry(hass, strip)
     add_tplink_entity(hass, entry, "switch.outlet", f"{IOT_ID}01")
     assert INTEGRATION.capability(hass, _target(hass, "switch.outlet")) == "iot_strip_outlet"
@@ -100,16 +102,16 @@ def test_an_iot_bulb_or_light_strip_is_iot_light(hass, device_type):
 
 
 def test_an_iot_dimmer_is_iot_light_under_its_legacy_device_id(hass):
-    target = _place(hass, "light.dimmer", IOT_ID, _iot(DeviceType.Dimmer))
+    target = _place(hass, "light.dimmer", MAC, _iot(DeviceType.Dimmer))
     assert INTEGRATION.capability(hass, target) == "iot_light"
 
 
 @pytest.mark.parametrize(
     ("entity_id", "unique_id", "device_type"),
     [
-        ("switch.strip_parent", IOT_ID, DeviceType.Strip),  # a strip parent has no primary entity
-        ("sensor.plug_power", f"{IOT_ID}_current_consumption", DeviceType.Plug),  # another entity of a plug
-        ("switch.plug_led", f"{IOT_ID}_led", DeviceType.Plug),
+        ("switch.strip_parent", MAC, DeviceType.Strip),  # a strip parent has no primary entity
+        ("sensor.plug_power", f"{MAC}_current_consumption", DeviceType.Plug),  # another entity of a plug
+        ("switch.plug_led", f"{MAC}_led", DeviceType.Plug),
     ],
 )
 def test_an_entity_that_is_no_devices_primary_one_cannot_be_addressed(hass, entity_id, unique_id, device_type):
@@ -126,6 +128,6 @@ def test_a_device_of_another_type_cannot_be_addressed(hass, device_type):
 
 
 def test_a_device_not_yet_loaded_has_no_class_and_no_refusal_of_its_own(hass):
-    target = _place(hass, "switch.plug", IOT_ID, _iot(DeviceType.Plug), loaded=False)
+    target = _place(hass, "switch.plug", MAC, _iot(DeviceType.Plug), loaded=False)
     assert INTEGRATION.capability(hass, target) is None
     assert unsupported_reason(target) is None
