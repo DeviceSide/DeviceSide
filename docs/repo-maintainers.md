@@ -12,6 +12,10 @@ merge; `/merge` needs no role. Triage also means GitHub never requests their rev
 `owner-notice.yml` mentions them on a PR that changes their code instead, and needs no setting
 ([CLAUDE.md](../CLAUDE.md#maintainers), Changing someone else's code).
 
+Place its key in `registry.CARD_ORDER` (the cards', table's and coverage view's order): by active installs in
+[Home Assistant's analytics](https://analytics.home-assistant.io/current_data.json), ZHA directly after Zigbee2MQTT
+(same protocol). Then regenerate with `gen_compat.py` and `gen_features.py`.
+
 ## Appointing a family maintainer
 
 Add the handle to the family's `Family.maintainers` (`integrations/<x>/families/<family>/__init__.py`), run
