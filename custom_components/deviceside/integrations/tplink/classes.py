@@ -56,7 +56,7 @@ _LIGHTS = frozenset({"Bulb", "Dimmer", "LightStrip"})
 IOT_LIGHT_NOT_BUILT = NotBuilt(
     reason="Its countdown namespace isn't known: python-kasa's own module queries one a KP115 doesn't serve, and no "
     "source or probe covers a Kasa bulb or dimmer",
-    source=DOCS_URL + "docs/integrations/tplink/internals.md",
+    source=DOCS_URL + "docs/integrations/tplink/internals.md#kasa-lights",
 )
 
 

@@ -151,6 +151,13 @@ NO_PATH = {
     ("Auto-off/on (aka inching)", "hue"),
     # A hue rotation isn't a straight line in xy, so it can't be one bridge command.
     ("Smooth hue change", "hue"),
+    # No Kasa or Tapo device has a call that stops a level change, so a raise or lower couldn't be stopped where the
+    # user lets go.
+    ("Smooth dimming", "tplink"),
+    # The same on a color: no stop, and Tapo lights ignore a per-command transition, so there is nothing to fade with.
+    ("Smooth hue change", "tplink"),
+    # As hue: a saturation move needs the same stop and transition no TP-Link light has.
+    ("Smooth saturation change", "tplink"),
 }
 
 

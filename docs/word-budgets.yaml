@@ -5,7 +5,7 @@
 CONTRIBUTING.md: 3518
 docs/action-behavior.md: 2137
 docs/defects.md: 251
-docs/deferred.md: 2414
+docs/deferred.md: 2564
 docs/design.md: 3309
 docs/evidence.md: 5328
 docs/examples/set-turn-on-brightness.md: 187
@@ -18,14 +18,14 @@ docs/integrations/matter/index.md: 1322
 docs/integrations/matter/internals.md: 3176
 docs/integrations/shelly/index.md: 1256
 docs/integrations/shelly/internals.md: 869
-docs/integrations/tplink/index.md: 700
-docs/integrations/tplink/internals.md: 1500
+docs/integrations/tplink/index.md: 867
+docs/integrations/tplink/internals.md: 1170
 docs/integrations/zha/index.md: 1096
 docs/integrations/zha/internals.md: 2348
 docs/integrations/zigbee.md: 777
 docs/integrations/zigbee2mqtt/index.md: 3805
 docs/integrations/zigbee2mqtt/internals.md: 6461
-docs/integrations.md: 869
+docs/integrations.md: 891
 docs/internals.md: 659
 docs/logging.md: 722
 docs/repo-maintainers.md: 697
