@@ -1,0 +1,35 @@
+{
+  "format": 3,
+  "integration": "tplink",
+  "action": "turn_off_for",
+  "result": "pass",
+  "date": "2026-11-28",
+  "source": {
+    "kind": "rig",
+    "commit": "a6f38563"
+  },
+  "calls": "e4cdcd6bfe788b37510805e633d15d1e291a08fc",
+  "home_assistant": "2026.10.4",
+  "tests": [
+    {
+      "id": "off_then_on[switch_plug]",
+      "domain": "switch",
+      "role": "switch_plug",
+      "result": "pass",
+      "devices": [
+        {
+          "model": "KP115",
+          "manufacturer": "TP-Link",
+          "firmware": "1.0.20 Build 221125 Rel.092759",
+          "class": "iot_plug"
+        }
+      ]
+    },
+    {
+      "id": "bulb_off_then_on[light_dimmable]",
+      "role": "light_dimmable",
+      "result": "skipped",
+      "reason": "no light_dimmable entity in the profile"
+    }
+  ]
+}
