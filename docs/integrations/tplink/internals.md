@@ -114,4 +114,4 @@ python-kasa drops a module whose namespace answers that error
 so if strips and bulbs name it as this plug does, the module never loads on any device it's registered on. Strips and
 bulbs weren't probed.
 
-**Upstream issue: TODO, the python-kasa issue's link goes here once it is filed.**
+Upstream issue: [python-kasa#1871](https://github.com/python-kasa/python-kasa/issues/1871).
