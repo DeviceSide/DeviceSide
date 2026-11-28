@@ -62,8 +62,10 @@ Land this first on its own `wt/card-order` branch. #664 then merges main, drops 
 
 ## Decisions
 
-1. (Jason, 2026-11-28) Card order is popularity order: Zigbee2MQTT and ZHA pinned first and second, the rest by HA
-   analytics active installs (matter 249,397; shelly 150,405; hue 93,105; tplink 81,356; zwave_js 47,323; control4 478).
+1. (Jason, 2026-11-28) Card order is popularity order by HA analytics active installs (zha 148,709; matter 249,397;
+   shelly 150,405; hue 93,105; tplink 81,356; zwave_js 47,323; control4 478), with one constraint: ZHA directly
+   follows Zigbee2MQTT, the same protocol. They lead because the Zigbee block is the most popular (analytics doesn't
+   count Z2M, which runs over MQTT).
    `CARD_ORDER` = zigbee2mqtt, zha, matter, shelly, hue, control4. #664 inserts tplink between hue and control4;
    wt/zwave-js inserts zwave_js after tplink. No test reads live analytics.
 
