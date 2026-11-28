@@ -1,0 +1,2812 @@
+[
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 0.2
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": 1,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 1,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 1,
+         "enable": 1,
+         "id": "RULE01",
+         "name": "deviceside",
+         "remain": 1
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 172800.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": 86400,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 86400,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 86400,
+         "enable": 1,
+         "id": "RULE01",
+         "name": "deviceside",
+         "remain": 86400
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 30.4
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": 30,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 30,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 30,
+         "enable": 1,
+         "id": "RULE01",
+         "name": "deviceside",
+         "remain": 30
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": "readback_failed",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "sent"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "raises": "ConnectionError"
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": "timer_not_reported",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "sent"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": []
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": "timer_not_reported",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "sent"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 0,
+         "delay": 5,
+         "enable": 1,
+         "remain": 5
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": "timer_not_reported",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "sent"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 0,
+         "enable": 0,
+         "remain": 0
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": "timer_not_reported",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "sent"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 4,
+         "enable": 1,
+         "remain": 4
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": "timer_not_reported",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "sent"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "id": "RULE01",
+         "name": "deviceside",
+         "remain": 5
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 1
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "id": "RULE01",
+         "name": "deviceside",
+         "remain": 5
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "smart_plug",
+    "data": null,
+    "detail": "readback_failed",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "sent"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "set_device_info": {
+        "device_on": false
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "set_device_info": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "remove_countdown_rules": {
+        "remove_all": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "remove_countdown_rules": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "add_countdown_rule": {
+        "delay": 5,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "add_countdown_rule": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "get_countdown_rules": {
+        "start_index": 0
+       },
+       "get_device_info": null
+      }
+     ],
+     {}
+    ],
+    {
+     "get_countdown_rules": -1008,
+     "get_device_info": {
+      "device_on": false
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "smart_plug",
+    "data": null,
+    "detail": "timer_not_reported",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "sent"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "set_device_info": {
+        "device_on": false
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "set_device_info": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "remove_countdown_rules": {
+        "remove_all": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "remove_countdown_rules": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "add_countdown_rule": {
+        "delay": 5,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "add_countdown_rule": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "get_countdown_rules": {
+        "start_index": 0
+       },
+       "get_device_info": null
+      }
+     ],
+     {}
+    ],
+    {
+     "get_countdown_rules": {
+      "countdown_rule_max_count": 1,
+      "enable": true,
+      "rule_list": [
+       {
+        "delay": 5,
+        "desired_states": {
+         "on": false
+        },
+        "enable": true,
+        "id": "C1",
+        "remain": 5
+       }
+      ]
+     },
+     "get_device_info": {
+      "device_on": false
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": null,
+    "data": null,
+    "detail": "error",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "rejected"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "set_device_info": {
+        "device_on": false
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "set_device_info": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "remove_countdown_rules": {
+        "remove_all": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "remove_countdown_rules": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "add_countdown_rule": {
+        "delay": 5,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "raises": "FakeDeviceError"
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": null,
+    "data": null,
+    "detail": "error",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "rejected"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": -1,
+       "err_msg": "module not support"
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": null,
+    "data": null,
+    "detail": "error",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "rejected"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": -1,
+       "err_msg": "module not support"
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 5.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": null,
+    "data": null,
+    "detail": "error",
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "rejected"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 5,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": -1,
+       "err_msg": "module not support"
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 7.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 7,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 7,
+         "enable": 1,
+         "id": "RULE01",
+         "name": "deviceside",
+         "remain": 7
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 90.0
+   },
+   "targets": [
+    [
+     "light.bulb",
+     "light.bulb",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "smart_light",
+    "data": null,
+    "detail": null,
+    "entity_id": "light.bulb",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "set_device_info": {
+        "device_on": false
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "set_device_info": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "remove_countdown_rules": {
+        "remove_all": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "remove_countdown_rules": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "add_countdown_rule": {
+        "delay": 90,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "add_countdown_rule": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "get_countdown_rules": {
+        "start_index": 0
+       },
+       "get_device_info": null
+      }
+     ],
+     {}
+    ],
+    {
+     "get_countdown_rules": {
+      "countdown_rule_max_count": 1,
+      "enable": true,
+      "rule_list": [
+       {
+        "delay": 90,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true,
+        "id": "C1",
+        "remain": 90
+       }
+      ]
+     },
+     "get_device_info": {
+      "device_on": false
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 90.0
+   },
+   "targets": [
+    [
+     "switch.outlet",
+     "switch.outlet",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_strip_outlet",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.outlet",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "context": {
+        "child_ids": [
+         "8006A1B2C3D4E5F60718293A4B5C6D7E8F90123401"
+        ]
+       },
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "context": {
+        "child_ids": [
+         "8006A1B2C3D4E5F60718293A4B5C6D7E8F90123401"
+        ]
+       },
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "context": {
+        "child_ids": [
+         "8006A1B2C3D4E5F60718293A4B5C6D7E8F90123401"
+        ]
+       },
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 90,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "context": {
+        "child_ids": [
+         "8006A1B2C3D4E5F60718293A4B5C6D7E8F90123401"
+        ]
+       },
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 90,
+         "enable": 1,
+         "id": "RULE01",
+         "name": "deviceside",
+         "remain": 90
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "children": [
+        {
+         "id": "8006A1B2C3D4E5F60718293A4B5C6D7E8F90123400",
+         "state": 0
+        },
+        {
+         "id": "8006A1B2C3D4E5F60718293A4B5C6D7E8F90123401",
+         "state": 0
+        }
+       ],
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 90.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "iot_plug",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "system": {
+        "set_relay_state": {
+         "state": 0
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "system": {
+      "set_relay_state": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "delete_all_rules": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "delete_all_rules": {
+       "err_code": 0
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "add_rule": {
+         "act": 1,
+         "delay": 90,
+         "enable": 1,
+         "name": "deviceside"
+        }
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "add_rule": {
+       "err_code": 0,
+       "id": "RULE01"
+      }
+     }
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "count_down": {
+        "get_rules": {}
+       },
+       "system": {
+        "get_sysinfo": {}
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "count_down": {
+      "get_rules": {
+       "err_code": 0,
+       "rule_list": [
+        {
+         "act": 1,
+         "delay": 90,
+         "enable": 1,
+         "id": "RULE01",
+         "name": "deviceside",
+         "remain": 90
+        }
+       ]
+      }
+     },
+     "system": {
+      "get_sysinfo": {
+       "err_code": 0,
+       "relay_state": 0
+      }
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 90.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "smart_hub_child",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "set_device_info": {
+        "device_on": false
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "set_device_info": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "remove_countdown_rules": {
+        "remove_all": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "remove_countdown_rules": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "add_countdown_rule": {
+        "delay": 90,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "add_countdown_rule": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "get_countdown_rules": {
+        "start_index": 0
+       },
+       "get_device_info": null
+      }
+     ],
+     {}
+    ],
+    {
+     "get_countdown_rules": {
+      "countdown_rule_max_count": 1,
+      "enable": true,
+      "rule_list": [
+       {
+        "delay": 90,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true,
+        "id": "C1",
+        "remain": 90
+       }
+      ]
+     },
+     "get_device_info": {
+      "device_on": false
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 90.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "smart_plug",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "set_device_info": {
+        "device_on": false
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "set_device_info": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "remove_countdown_rules": {
+        "remove_all": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "remove_countdown_rules": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "add_countdown_rule": {
+        "delay": 90,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "add_countdown_rule": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "get_countdown_rules": {
+        "start_index": 0
+       },
+       "get_device_info": null
+      }
+     ],
+     {}
+    ],
+    {
+     "get_countdown_rules": {
+      "countdown_rule_max_count": 1,
+      "enable": true,
+      "rule_list": [
+       {
+        "delay": 90,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true,
+        "id": "C1",
+        "remain": 90
+       }
+      ]
+     },
+     "get_device_info": {
+      "device_on": false
+     }
+    }
+   ]
+  ]
+ },
+ {
+  "action": "turn_off_for",
+  "integration": "tplink",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {
+    "duration_s": 90.0
+   },
+   "targets": [
+    [
+     "switch.plug",
+     "switch.plug",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "smart_strip_child",
+    "data": null,
+    "detail": null,
+    "entity_id": "switch.plug",
+    "integration": "tplink",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "set_device_info": {
+        "device_on": false
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "set_device_info": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "remove_countdown_rules": {
+        "remove_all": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "remove_countdown_rules": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "add_countdown_rule": {
+        "delay": 90,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true
+       }
+      }
+     ],
+     {}
+    ],
+    {
+     "add_countdown_rule": null
+    }
+   ],
+   [
+    [
+     "tplink.Protocol.query",
+     [
+      {
+       "get_countdown_rules": {
+        "start_index": 0
+       },
+       "get_device_info": null
+      }
+     ],
+     {}
+    ],
+    {
+     "get_countdown_rules": {
+      "countdown_rule_max_count": 1,
+      "enable": true,
+      "rule_list": [
+       {
+        "delay": 90,
+        "desired_states": {
+         "on": true
+        },
+        "enable": true,
+        "id": "C1",
+        "remain": 90
+       }
+      ]
+     },
+     "get_device_info": {
+      "device_on": false
+     }
+    }
+   ]
+  ]
+ }
+]

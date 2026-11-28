@@ -280,11 +280,23 @@ section 5).
 - `lutron_caseta` enters the top 100 integrations on analytics.home-assistant.io;
 - Lutron publishes LEAP documentation for zone commands.
 
+## Kasa dimmer brightness while off on TP-Link
+
+`set_attributes` brightness on Kasa (IOT) dimmers by `smartlife.iot.dimmer.set_brightness`, which core's comment says
+doesn't turn the dimmer on ([research](research/2026-11-28-tplink-call-patterns.md#5-set-while-off-set_attributes)).
+
+**Why not now:** core's comment is the one source, and the class needs its own `get_attributes` and a run on a dimmer
+nobody on the project has.
+
+**Revisit when:**
+- an HS220 or KS230 owner offers to run it;
+- a request asks to set a Kasa dimmer's brightness while off.
+
 ## Split this register into a file per entry
 
 One file per entry, in place of this page, once one file costs more than it saves.
 
-**Why not now:** twenty entries.
+**Why not now:** twenty-one entries.
 
 **Revisit when:**
 - it holds more than 30 entries;

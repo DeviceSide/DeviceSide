@@ -9,6 +9,7 @@ page, with its limits and what DeviceSide changes in your setup:
 - [Matter](integrations/matter/index.md)
 - [Shelly](integrations/shelly/index.md)
 - [Hue](integrations/hue/index.md)
+- [TP-Link](integrations/tplink/index.md)
 - [Control4](integrations/control4/index.md)
 <!-- integrations:end -->
 
@@ -51,9 +52,8 @@ at each light's own [evidence level](evidence.md#levels), reading the scene each
 
 ## What can't be done, and why
 
-The README's prohibited signs mark these: a feature that is impossible on that whole integration, for every device
-we know of. Each is a limit of the device protocol or the bridge, not a feature waiting to be built. A feature only
-some devices can't do is not marked there.
+The README's prohibited signs mark these: a limit of the device protocol or the bridge on every device of that
+integration we know of, not a feature waiting to be built. A feature only some devices can't do isn't marked.
 
 - **Turn off with timer on Matter, and on Zigbee groups and Zigbee devices other than Tuya's.** The Zigbee and
   Matter timer command (`OnWithTimedOff`) turns a device on, then off. There is no command for off, then on, so
@@ -68,6 +68,8 @@ some devices can't do is not marked there.
   ZHA, Zigbee2MQTT or Matter.
 - **Smooth hue change on Hue.** A trip around the color wheel isn't a straight line the bridge can fade along.
   Smooth saturation changes work.
+- **Smooth dimming and color changes on TP-Link.** No Kasa or Tapo device has a call to stop a change, so a raise or
+  lower couldn't stop where you let go ([why](integrations/tplink/internals.md#smooth-moves-and-stop)).
 
 ## Zigbee plugs and switches
 
