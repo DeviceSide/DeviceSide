@@ -4,8 +4,8 @@
 ![Installs](https://img.shields.io/endpoint?url=https://deviceside.github.io/DeviceSide/installs.json&label=Installs&color=blue)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/jasonmx)
 
-DeviceSide unlocks features that run natively on your devices, via the Z2M, ZHA, Matter, Shelly, Hue, TP-Link and Control4
-integrations.
+DeviceSide unlocks features that run natively on your devices, via the Z2M, ZHA, Matter, Shelly, Hue,
+TP-Link and Control4 integrations.
 
 It's the successor to [Hue Smooth Dimming](https://github.com/jasonmx/hue-smooth-dimming).
 
