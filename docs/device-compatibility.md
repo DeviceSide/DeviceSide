@@ -141,6 +141,14 @@ Plug. Model IDs: `8979`.
 |---|---|---|---|
 | [Matter](#matter) | [turn on with timer](integrations/matter/test-records/turn_on_for.json)<br>[get attributes](integrations/matter/test-records/get_attributes.json) | `v1.4` | ✔ rig |
 
+### Kasa plugs and switches
+
+Plug. Model IDs: `KP115(UK)`, `KP115`.
+
+| Integration | Features tested | Firmware | How |
+|---|---|---|---|
+| [TP-Link](#tp-link) | [turn on with timer](integrations/tplink/test-records/turn_on_for.json)<br>[turn off with timer](integrations/tplink/test-records/turn_off_for.json)<br>[get attributes](integrations/tplink/test-records/get_attributes.json) | `1.0.20 Build 221125 Rel.092759` | ✔ rig |
+
 ### Native groups
 
 | Integration | Features tested | How |
@@ -220,7 +228,7 @@ Fields proven less than their feature:
 
 | Class | turn on with timer | turn off with timer | get attributes |
 |---|---|---|---|
-| [Kasa plugs and switches](integrations/tplink/index.md#kasa-plugs-and-switches) | 🟢 | 🟢 | 🟢 |
+| [Kasa plugs and switches](integrations/tplink/index.md#kasa-plugs-and-switches) ([Kasa KP115](#kasa-plugs-and-switches) ✔) | 🟢 [record](integrations/tplink/test-records/turn_on_for.json) | 🟢 [record](integrations/tplink/test-records/turn_off_for.json) | 🟢 [record](integrations/tplink/test-records/get_attributes.json) |
 | [Kasa strip outlets](integrations/tplink/index.md#kasa-strip-outlets), [Tapo hub switches](integrations/tplink/index.md#tapo-hub-switches), [Tapo lights](integrations/tplink/index.md#tapo-lights), [Tapo plugs and switches](integrations/tplink/index.md#tapo-plugs-and-switches), [Tapo strip outlets](integrations/tplink/index.md#tapo-strip-outlets) | ⚪ [why](integrations/tplink/index.md#kasa-strip-outlets) | ⚪ [why](integrations/tplink/index.md#kasa-strip-outlets) | ⚪ [why](integrations/tplink/index.md#kasa-strip-outlets) |
 
 ### Control4
