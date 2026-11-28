@@ -337,6 +337,8 @@ get_attributes:
         integration: mqtt
       - domain: [light, switch]
         integration: shelly
+      - domain: [light, switch]
+        integration: tplink
       - domain: light
         integration: zha
 

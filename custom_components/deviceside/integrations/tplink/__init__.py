@@ -2,6 +2,7 @@
 
 from .addressing import capability
 from .classes import CLASSES
+from .get_attributes import TpLinkGetAttributes
 from .turn_off_for import TpLinkTurnOffFor
 from .turn_on_for import TpLinkTurnOnFor
 from ...core.scope import IntegrationInfo
@@ -16,4 +17,4 @@ INTEGRATION = IntegrationInfo(
     max_concurrency=4,
 )
 
-ADAPTERS = [TpLinkTurnOffFor, TpLinkTurnOnFor]
+ADAPTERS = [TpLinkGetAttributes, TpLinkTurnOffFor, TpLinkTurnOnFor]

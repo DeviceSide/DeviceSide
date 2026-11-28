@@ -129,13 +129,13 @@ the automation editor. Because features run on the device, timers still work if 
 **[TP-Link](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md)**
 
 - [Kasa plugs and switches](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#kasa-plugs-and-switches):
-  🟢 turn on with timer, turn off with timer
+  🟢 turn on with timer, turn off with timer, get attributes
 - [Kasa strip outlets](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#kasa-strip-outlets),
   [Tapo hub switches](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#tapo-hub-switches),
   [Tapo lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#tapo-lights),
   [Tapo plugs and switches](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#tapo-plugs-and-switches),
   [Tapo strip outlets](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/tplink/index.md#tapo-strip-outlets):
-  ⚪ turn on with timer, turn off with timer
+  ⚪ turn on with timer, turn off with timer, get attributes
 
 **[Control4](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md)**
 
