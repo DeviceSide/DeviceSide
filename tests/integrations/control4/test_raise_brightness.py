@@ -293,8 +293,8 @@ async def test_the_ramp_is_logged_without_the_item_id(hass, wire):
 
 def test_scope():
     scope = Control4RaiseBrightness.scope
-    assert scope.all_labs
-    assert scope.domains == {"light": Level.LABS}
-    assert scope.fields == {"brightness": Level.LABS}
-    assert scope.capabilities == {"other": Level.LABS}
+    assert not scope.all_labs
+    assert scope.domains == {"light": Level.VERIFIED}
+    assert scope.fields == {"brightness": Level.VERIFIED}
+    assert scope.capabilities == {"zigbee3_light": Level.VERIFIED, "other": Level.LABS}
     assert scope.no_known_method.keys() == {"no_stop"}

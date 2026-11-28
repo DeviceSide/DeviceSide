@@ -6,7 +6,8 @@ they do. The class keys on what the driver says it can do, read with the invento
 - `no_stop`: a light whose capabilities say `supports_brightness_stop: false`. It ignores a stop, and its Director shows
   a ramp's end at once (Tested behavior on Chowmain's Link Client and Control4's own Hue driver), so a stop can't be
   sent or confirmed, and a raise or lower couldn't be halted. Link Client also jumps to the level, ignoring the time.
-- `other`, the default class: every other light, the tested "Zigbee 3 Light" bulb and Light Group driver included.
+- `zigbee3_light`: a light on Finite Labs' "Zigbee 3 Light" driver (`zigbee3_light.c4z`), the driver the passes ran on.
+- `other`, the default class: every other light.
 
 A light group is classed by its members (inventory.expand_group). Before its entry's inventory has loaded, a light is
 `other`, Unplaced: no Control4 action's failure harms, so that only keeps it out of a response's class.
@@ -19,10 +20,13 @@ from . import inventory
 from .director import item_id
 from ...const import DOCS_URL
 from ...core.models import Target
-from ...core.scope import OTHER, NoKnownMethod, Unplaced, labs
+from ...core.scope import OTHER, NoKnownMethod, Unplaced, labs, verified
 
 NO_STOP = "no_stop"
-CLASSES = {name: frozenset({Platform.LIGHT}) for name in (NO_STOP, OTHER)}
+ZIGBEE3_LIGHT = "zigbee3_light"
+CLASSES = {name: frozenset({Platform.LIGHT}) for name in (NO_STOP, ZIGBEE3_LIGHT, OTHER)}
+# A light's class by its driver's file, where that alone decides it.
+DRIVER_CLASSES = {"zigbee3_light.c4z": ZIGBEE3_LIGHT}
 
 _SOURCE = DOCS_URL + "docs/integrations/control4/index.md#lights-whose-driver-cant-stop-a-ramp"
 _WHAT = "lights whose driver can't stop a ramp"
@@ -39,13 +43,16 @@ STOP_NO_KNOWN_METHOD = {
         what=_WHAT, reason="The light's driver says it can't stop a ramp, and it ignores the stop", source=_SOURCE
     )
 }
-MOVE_LEVELS = labs(OTHER)
+MOVE_LEVELS = {**verified(ZIGBEE3_LIGHT), **labs(OTHER)}
 # get_attributes and set_attributes read and write every driver alike.
-LEVELS = labs(NO_STOP, OTHER)
+LEVELS = {**verified(ZIGBEE3_LIGHT), **labs(NO_STOP, OTHER)}
 
 
 def capability(hass: HomeAssistant, target: Target) -> str:
-    """Control4's IntegrationInfo.capability: the light's class by what its driver says it can do."""
+    """Control4's IntegrationInfo.capability: the light's class by what its driver says, then by its driver."""
     if (held := inventory.held(hass, target)) is None:
         return Unplaced(OTHER)
-    return NO_STOP if item_id(target) in held.no_stop else OTHER
+    item = item_id(target)
+    if item in held.no_stop:
+        return NO_STOP
+    return DRIVER_CLASSES.get(held.drivers.get(item, ""), OTHER)

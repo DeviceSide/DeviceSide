@@ -205,9 +205,11 @@ async def test_the_command_is_logged_without_the_item_id(hass, wire):
 
 def test_scope():
     scope = Control4SetAttributes.scope
-    assert scope.all_labs
+    assert not scope.all_labs
     assert scope.confirmable
-    assert scope.fields == {"color_temp_kelvin": Level.LABS}
+    assert scope.domains == {"light": Level.VERIFIED}
+    assert scope.fields == {"color_temp_kelvin": Level.VERIFIED}
+    assert scope.capabilities == {"zigbee3_light": Level.VERIFIED, "no_stop": Level.LABS, "other": Level.LABS}
     assert scope.unlisted == {"color_temp_kelvin"}
 
 

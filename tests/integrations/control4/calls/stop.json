@@ -8,6 +8,60 @@
    "request": {},
    "targets": [
     [
+     "light.desk",
+     "light.desk",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "zigbee3_light",
+    "data": null,
+    "detail": null,
+    "entity_id": "light.desk",
+    "integration": "control4",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "director._call",
+     [
+      "send_post_request",
+      "/api/v1/items/103/commands",
+      "SET_BRIGHTNESS_STOP",
+      {}
+     ],
+     {}
+    ],
+    "{}"
+   ],
+   [
+    [
+     "director._call",
+     [
+      "send_get_request",
+      "/api/v1/items/103/variables?varnames=Brightness%20Percent,LIGHT_LEVEL,Brightness%20Target%20Percent"
+     ],
+     {}
+    ],
+    "[{\"id\": 103, \"varName\": \"Brightness Percent\", \"value\": 40.0}, {\"id\": 103, \"varName\": \"Brightness Target Percent\", \"value\": 40.0}]"
+   ]
+  ]
+ },
+ {
+  "action": "stop",
+  "integration": "control4",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {},
+   "targets": [
+    [
      "light.far",
      "light.far",
      false
@@ -1390,6 +1444,60 @@
      {}
     ],
     "[{\"id\": 200, \"varName\": \"Brightness Percent\", \"value\": 40.0}, {\"id\": 200, \"varName\": \"Brightness Target Percent\", \"value\": 40.0}]"
+   ]
+  ]
+ },
+ {
+  "action": "stop",
+  "integration": "control4",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {},
+   "targets": [
+    [
+     "light.other",
+     "light.other",
+     true
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": null,
+    "data": null,
+    "detail": null,
+    "entity_id": "light.other",
+    "integration": "control4",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "director._call",
+     [
+      "send_post_request",
+      "/api/v1/items/204/commands",
+      "SET_BRIGHTNESS_STOP",
+      {}
+     ],
+     {}
+    ],
+    "{}"
+   ],
+   [
+    [
+     "director._call",
+     [
+      "send_get_request",
+      "/api/v1/items/204/variables?varnames=Brightness%20Percent,LIGHT_LEVEL,Brightness%20Target%20Percent"
+     ],
+     {}
+    ],
+    "[{\"id\": 204, \"varName\": \"Brightness Percent\", \"value\": 40.0}, {\"id\": 204, \"varName\": \"Brightness Target Percent\", \"value\": 40.0}]"
    ]
   ]
  },

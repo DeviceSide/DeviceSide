@@ -176,6 +176,7 @@ async def test_the_command_is_logged_without_the_item_id(hass, wire):
 
 def test_scope():
     scope = Control4Stop.scope
-    assert scope.all_labs
+    assert not scope.all_labs
     assert scope.confirmable
-    assert scope.domains == {"light": Level.LABS}
+    assert scope.domains == {"light": Level.VERIFIED}
+    assert scope.capabilities == {"zigbee3_light": Level.VERIFIED, "other": Level.LABS}
