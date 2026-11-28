@@ -11,7 +11,7 @@ lights, from the device's own countdown rule.
 Touches: `custom_components/deviceside/integrations/tplink/`, `tests/integrations/tplink/`, `tests/fixtures/tplink.py`,
 `docs/integrations/tplink/`, `custom_components/deviceside/core/registry.py` (`CARD_ORDER`), `tests/test_card_order.py`
 (if it lists columns), `scripts/gen_features.py` (`NO_PATH`), `docs/integrations.md`, `docs/deferred.md`,
-`docs/word-budgets.yaml`, `README.md`, `docs/plans/`, generated files (`services.yaml` targets, CODEOWNERS,
+`docs/word-budgets.yaml`, `tests/scripts/test_check_release.py` (step 1 limits a check to integrations with adapters; revert in step 2), `README.md`, `docs/plans/`, generated files (`services.yaml` targets, CODEOWNERS,
 `docs/device-compatibility.md`, device report form).
 Depends-on: none.
 
@@ -107,7 +107,7 @@ Every step must not: mark the PR ready, merge, start the next step, or change an
    `addressing.py`. `tests/fixtures/tplink.py` fakes the IOT and SMART device objects and their children behind a
    `MockConfigEntry` with `runtime_data.parent_coordinator`, modeled on `tests/fixtures/shelly.py`.
    `tests/integrations/tplink/wire.py` names the boundary (`protocol.query`). `test_classes.py` places each row of
-   the class table. Add `"tplink"` to `CARD_ORDER`, plus the bundle's `devices.yaml` `column_order` stub.
+   the class table. Add `"tplink"` to `CARD_ORDER`, (between `hue` and `control4`, the popularity order; `column_order` no longer exists, #665).
 2. **`turn_on_for` and `turn_off_for`** (risky: a harmful action, so also an `/audit-code` of its range). Adapters,
    `protocol.py`, tests pinning each payload for IOT plug, IOT outlet (with `child_ids`) and SMART, plus the judge's
    three outcomes. Then `scripts/gen_transcripts.py` for `calls/turn_on_for.json` and `turn_off_for.json`, and

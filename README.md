@@ -91,6 +91,18 @@ the automation editor. Because features run on the device, timers still work if 
   - [other brands' lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/zha/index.md#other-brands):
     smooth brightness changes
 
+**[Matter](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/matter/index.md)**
+
+- [WiZ Smart Plug](https://github.com/DeviceSide/DeviceSide/blob/main/docs/device-compatibility.md#wiz-smart-plug): 🟢
+  turn on with timer, get attributes
+- [certified Matter lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/matter/index.md#certified-devices):
+  🟡 get attributes · ⚪ smooth brightness/hue/saturation changes, set attributes while off, set scene while off, turn
+  on with timer
+- [certified Matter plugs and switches](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/matter/index.md#certified-devices):
+  🟡 get attributes · ⚪ turn on with timer
+- [multi-endpoint Matter lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/matter/index.md#multi-endpoint-devices):
+  ⚪ smooth brightness/hue/saturation changes, set attributes while off, set scene while off
+
 **[Shelly](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/shelly/index.md)** (Gen2+)
 
 - [multicolor bulbs](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/shelly/index.md#multicolor-bulbs):
@@ -113,18 +125,6 @@ the automation editor. Because features run on the device, timers still work if 
   smooth brightness/saturation changes, set attributes while off, set scene while off
 - [other brands' lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/hue/index.md#other-brands):
   🟡 smooth brightness/saturation changes, set attributes while off, set scene while off, get attributes
-
-**[Matter](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/matter/index.md)**
-
-- [WiZ Smart Plug](https://github.com/DeviceSide/DeviceSide/blob/main/docs/device-compatibility.md#wiz-smart-plug): 🟢
-  turn on with timer, get attributes
-- [certified Matter lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/matter/index.md#certified-devices):
-  🟡 get attributes · ⚪ smooth brightness/hue/saturation changes, set attributes while off, set scene while off, turn
-  on with timer
-- [certified Matter plugs and switches](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/matter/index.md#certified-devices):
-  🟡 get attributes · ⚪ turn on with timer
-- [multi-endpoint Matter lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/matter/index.md#multi-endpoint-devices):
-  ⚪ smooth brightness/hue/saturation changes, set attributes while off, set scene while off
 
 **[Control4](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md)**
 
@@ -504,3 +504,13 @@ This integration follows standard integration removal.
    [![Open the DeviceSide integration in your Home Assistant instance.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=deviceside)
 
 2. Open the ⋮ menu and choose **Delete**
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=deviceside%2Fdeviceside&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=deviceside/deviceside&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=deviceside/deviceside&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=deviceside/deviceside&type=date&legend=top-left" />
+ </picture>
+</a>

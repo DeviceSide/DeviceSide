@@ -11,8 +11,16 @@ from scripts import gen_features as gf
 
 LIGHT = '<img src="https://raw.githubusercontent.com/DeviceSide/DeviceSide/main/docs/icons/light.svg"'
 SWITCH = "/switch.svg"
-KEYS = ("zigbee2mqtt", "zha", "shelly", "hue", "matter")  # the real bundles, in column order
+KEYS = ("zigbee2mqtt", "zha", "shelly", "hue", "matter")  # the real bundles; CARD_ORDER is patched to this order
 GROUP = "/group.svg"
+
+
+REAL_CARD_ORDER = gf.CARD_ORDER
+
+
+@pytest.fixture(autouse=True)
+def card_order(monkeypatch):
+    monkeypatch.setattr(gf, "CARD_ORDER", KEYS)
 
 
 RIDE = SimpleNamespace(rides=SimpleNamespace(action="set_attributes", domain="scene", integration="homeassistant"))
@@ -240,15 +248,18 @@ def test_an_integration_without_a_bundle_fails_naming_the_file(no_blockers):
         gf.generate(FakeRegistry(*every_row(), adapter("tuya", "stop")))
 
 
-def test_columns_follow_their_order_and_need_a_label_and_an_order(tmp_path, monkeypatch):
+def test_columns_follow_card_order_and_need_a_label_and_a_place_in_it(tmp_path, monkeypatch):
     monkeypatch.setattr(gf, "BUNDLES", tmp_path)
-    for key, text in (("b", "column: B\ncolumn_order: 1\n"), ("a", "column: A\ncolumn_order: 2\n"), ("c", "x: 1\n")):
+    monkeypatch.setattr(gf, "CARD_ORDER", ("b", "a", "c"))
+    for key, text in (("b", "column: B\n"), ("a", "column: A\n"), ("c", "x: 1\n"), ("d", "column: D\n")):
         (tmp_path / key).mkdir()
         (tmp_path / key / "devices.yaml").write_text(text)
     assert gf.columns(["a", "b"]) == {"b": "B", "a": "A"}
     assert list(gf.columns(["a", "b"])) == ["b", "a"]
-    with pytest.raises(SystemExit, match="needs a column and a column_order"):
+    with pytest.raises(SystemExit, match="needs a column"):
         gf.columns(["c"])
+    with pytest.raises(SystemExit, match="d is not in CARD_ORDER"):
+        gf.columns(["d"])
 
 
 def test_the_page_needs_its_markers(tmp_path, no_blockers):
@@ -272,8 +283,9 @@ def test_check_fails_on_a_stale_table_until_it_is_regenerated(tmp_path, capsys, 
     assert "old" not in text
 
 
-def test_the_checked_in_table_matches_the_real_adapters():
+def test_the_checked_in_table_matches_the_real_adapters(monkeypatch):
     """The table is generated from the scopes: run the real check so local pytest catches a scope that drifts it."""
+    monkeypatch.setattr(gf, "CARD_ORDER", REAL_CARD_ORDER)
     assert gf.main(["--check"]) == 0
 
 
@@ -337,9 +349,9 @@ def test_a_missing_why_section_fails(monkeypatch, no_blockers):
 
 def test_an_integration_without_a_user_page_fails(tmp_path, monkeypatch, no_blockers):
     monkeypatch.setattr(gf, "BUNDLES", tmp_path)
-    for order, key in enumerate(KEYS):
+    for key in KEYS:
         (tmp_path / key).mkdir()
-        (tmp_path / key / "devices.yaml").write_text(f"column: {key}\ncolumn_order: {order}\n")
+        (tmp_path / key / "devices.yaml").write_text(f"column: {key}\n")
     monkeypatch.setattr(gf, "page", lambda key: f"docs/integrations/{key}/missing.md")
     with pytest.raises(
         SystemExit, match="no docs/integrations/zigbee2mqtt/missing.md; add the zigbee2mqtt bundle's user page"
@@ -363,11 +375,12 @@ def test_a_legend_link_to_no_heading_fails(tmp_path, monkeypatch, no_blockers):
         gf.main(["--check"], FakeRegistry(*every_row()), readme)
 
 
-def test_the_real_zha_turn_off_with_timer_cell_is_blank_z2m_s_served_and_matter_and_hue_are_marked():
+def test_the_real_zha_turn_off_with_timer_cell_is_blank_z2m_s_served_and_matter_and_hue_are_marked(monkeypatch):
     """Tuya may support it on Zigbee (docs/integrations.md), so only whole-integration impossibilities get the sign;
     Zigbee2MQTT serves it on Tuya's datapoint countdown, in Labs."""
+    monkeypatch.setattr(gf, "CARD_ORDER", REAL_CARD_ORDER)
     text = gf.generate(gf.AdapterRegistry.discover())
-    z2m, zha, shelly, hue, matter = cells(text, "Turn off with timer")[:5]
+    z2m, zha, matter, shelly, hue = cells(text, "Turn off with timer")[:5]
     assert zha.strip() == ""
     assert "/no.svg" not in z2m and "light: Labs" in z2m and "switch: Labs" in z2m
     assert "/no.svg" in hue and "/no.svg" in matter and "/no.svg" not in shelly

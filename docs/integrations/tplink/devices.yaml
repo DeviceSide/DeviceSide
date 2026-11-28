@@ -2,7 +2,6 @@
 # scripts/gen_features.py (the feature table's column). gen_compat's docstring gives the format.
 
 column: TP-Link
-column_order: 6
 capabilities:
   # The classes integrations/tplink/classes.py names.
   iot_plug: {phrase: Kasa plugs and switches, section: Kasa plugs and switches}
