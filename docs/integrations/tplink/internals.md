@@ -97,8 +97,8 @@ or dimmer, as probe §1 ran them, settles it.
 
 ## Smooth moves and stop
 
-No call in python-kasa starts, stops or steps a level change, and no fixture names one, on any class; Hubitat's
-drivers emulate a move with a hub-side loop (research §4). SMART lights ignore a per-command transition.
+No call in python-kasa starts, stops or steps a level change, and no fixture names one, on any class, so a move
+couldn't stop where the user lets go; Hubitat's drivers emulate one with a hub-side loop (research §4).
 
 ## Upstream defects
 

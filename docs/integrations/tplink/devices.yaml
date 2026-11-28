@@ -11,7 +11,7 @@ capabilities:
   smart_hub_child: {phrase: Tapo hub switches, section: Tapo hub switches}
   smart_light: {phrase: Tapo lights, section: Tapo lights}
   iot_light: {phrase: Kasa lights, section: Kasa lights}
-# Models only TP-Link names. The rig's KP115 is the one TP-Link device tested; Home Assistant's registry gives an IOT
+# Models only TP-Link names. The KP115 is the one TP-Link device tested; Home Assistant's registry gives an IOT
 # device's model as python-kasa reads it from sys_info, region included.
 models:
   - name: Kasa KP115

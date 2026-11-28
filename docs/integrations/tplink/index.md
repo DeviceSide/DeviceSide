@@ -28,7 +28,7 @@ main switch or light takes the countdown; a strip's all-outlets switch and TP-Li
 ### Kasa plugs and switches
 
 Kasa plugs and wall switches (KP115, HS100, HS103, KP105, HS200, HS210, KS200 and the like). A KP115 was probed: its
-countdown runs on the device, reads back the time left, and is cancelled by a turn off
+countdown runs on the device and reads back the time left
 ([probe](../../research/2026-11-28-tplink-kp115-probe.md#results)). Wall switches take the plug's calls (python-kasa
 makes them plugs), unprobed.
 
@@ -79,18 +79,18 @@ refreshed straight after.
 - **A failed call may still have switched the device.** The switch goes first and isn't undone, so an error after it
   leaves the device switched with no countdown running. The error says so.
 
-## Turn off with timer
-
-The device runs the countdown and confirms it, as for turn on.
-
-**Cancelling either timer.** On a Kasa plug, a turn off from Home Assistant or the plug's button cancels a
+**Cancelling the timer.** On a Kasa plug, a turn off from Home Assistant or the plug's button cancels a
 `turn_on_for` countdown, and a later turn on doesn't bring it back; a turn on while it is already on leaves the
-countdown running ([probe](../../research/2026-11-28-tplink-kp115-probe.md#results)). What a turn on does to a
-`turn_off_for` countdown is untested.
+countdown running ([probe](../../research/2026-11-28-tplink-kp115-probe.md#results)).
 
-**On Tapo, a manual switch may leave the countdown running**: no source says what it does. If you try it, please
+**On Tapo, a manual switch may leave either countdown running**: no source says what it does. If you try it, please
 report what happens: Integrations > [DeviceSide](https://my.home-assistant.io/redirect/integration/?domain=deviceside)
 > Configure > Report a device test result or bug.
+
+## Turn off with timer
+
+The device runs the countdown and confirms it, as for turn on. What a turn on does to a `turn_off_for` countdown on a
+Kasa plug is untested.
 
 ## Get attributes
 
