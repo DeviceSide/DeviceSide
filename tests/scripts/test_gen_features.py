@@ -11,7 +11,7 @@ from scripts import gen_features as gf
 
 LIGHT = '<img src="https://raw.githubusercontent.com/DeviceSide/DeviceSide/main/docs/icons/light.svg"'
 SWITCH = "/switch.svg"
-KEYS = ("zigbee2mqtt", "zha", "shelly", "hue", "matter")  # the real bundles, in column order
+KEYS = ("zigbee2mqtt", "zha", "shelly", "hue", "matter")  # the real bundles; CARD_ORDER is patched to this order
 GROUP = "/group.svg"
 
 

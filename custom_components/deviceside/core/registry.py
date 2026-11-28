@@ -17,10 +17,8 @@ from .. import integrations as integrations_pkg
 _LOGGER = logging.getLogger(__name__)
 # A GitHub handle: alphanumerics and single inner hyphens, at most 39 characters, no leading @.
 HANDLE = re.compile(r"[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}")
-# The integrations in the order of the README's device cards, the feature table and the coverage view: popularity
-# order, by active installs in Home Assistant's analytics (https://analytics.home-assistant.io/current_data.json,
-# "integrations"); ZHA directly follows Zigbee2MQTT, the same protocol. A repo maintainer re-ranks it when an
-# integration is added.
+# The integrations in the order of the README's device cards, the feature table and the coverage view. A repo maintainer
+# ranks it (docs/repo-maintainers.md, When a new integration merges).
 CARD_ORDER = ("zigbee2mqtt", "zha", "matter", "shelly", "hue", "control4")
 # A family's key names its package (integrations/<x>/families/<key>/), so it is shaped like one.
 FAMILY_KEY = re.compile(r"[a-z][a-z0-9_]*")
