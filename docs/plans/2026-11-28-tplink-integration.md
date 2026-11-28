@@ -112,7 +112,10 @@ Every step must not: mark the PR ready, merge, start the next step, or change an
    `protocol.py`, tests pinning each payload for IOT plug, IOT outlet (with `child_ids`) and SMART, plus the judge's
    three outcomes. Then `scripts/gen_transcripts.py` for `calls/turn_on_for.json` and `turn_off_for.json`, and
    `scripts/gen_services.py`.
-3. **`get_attributes`.** The `timer` row from each family's read, with tests for running, spent (`enable` 0) and
+3. **`get_attributes`.** First, merge step 2's duplicates (Jason, 2026-11-28; the audit's Low): one shared adapter base for
+   `TpLinkTurnOnFor` and `TpLinkTurnOffFor` (about 30 lines), and one parametrized test module for `test_turn_on_for.py` and
+   `test_turn_off_for.py` (about 300 lines). Behavior, payloads and transcripts stay byte-identical, and the step-2 tests
+   still pass unchanged in meaning. Then the `timer` row from each family's read, with tests for running, spent (`enable` 0) and
    absent rules, plus its transcript.
 4. **Docs and shared regen** (implementer `opus`: user-facing text). Bundle `docs/integrations/tplink/`: `index.md`
    in Hue's shape, a `###` per class under `## Device classes`, no levels. Also a line that Tapo auto-off is core's
