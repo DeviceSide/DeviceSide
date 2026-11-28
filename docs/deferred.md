@@ -280,17 +280,6 @@ section 5).
 - `lutron_caseta` enters the top 100 integrations on analytics.home-assistant.io;
 - Lutron publishes LEAP documentation for zone commands.
 
-## Kasa light countdowns on TP-Link
-
-Timed actions and the `timer` on Kasa (IOT) bulbs, dimmers and light strips, refused as not built
-([internals](integrations/tplink/internals.md#kasa-lights)).
-
-**Why not now:** no source or probe gives a Kasa light's countdown namespace, and nobody on the project has one.
-
-**Revisit when:**
-- a probe of a Kasa bulb's or dimmer's countdown namespace is recorded;
-- a device report or request asks for a timer on a Kasa light.
-
 ## Kasa dimmer brightness while off on TP-Link
 
 `set_attributes` brightness on Kasa (IOT) dimmers by `smartlife.iot.dimmer.set_brightness`, which core's comment says
@@ -307,7 +296,7 @@ nobody on the project has.
 
 One file per entry, in place of this page, once one file costs more than it saves.
 
-**Why not now:** twenty-two entries.
+**Why not now:** twenty-one entries.
 
 **Revisit when:**
 - it holds more than 30 entries;

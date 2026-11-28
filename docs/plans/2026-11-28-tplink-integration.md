@@ -45,7 +45,7 @@ Claude's calls, for Jason to overrule in review:
 8. **Raw calls through the public `device.protocol.query(...)`**, not the private `_query_helper`. A SMART child's
    protocol already wraps `control_child`; an IOT outlet adds `{"context": {"child_ids": [id]}}` itself.
 9. **IOT dimmers and bulbs are not built** (namespace unsourced): left out of every scope, plus a `docs/deferred.md`
-   entry. IOT dimmer `set_attributes` brightness is deferred too (core's comment sources it; reopens with an HS220 or
+   entry (Jason, 2026-11-28: the light-countdown entry is dropped, as `IOT_LIGHT_NOT_BUILT` carries it). IOT dimmer `set_attributes` brightness is deferred too (core's comment sources it; reopens with an HS220 or
    KS230 owner).
 10. **Smooth moves and `stop`: no known method** on every class (no stop or move call exists). Recorded as `NO_PATH`
     cells for the tplink column, not as adapters. SMART auto-off is left to core (`index.md` points users to its
@@ -81,7 +81,7 @@ no-op, so it's never sent). SMART's 24 h is the `tapo` library's cap, from signa
 | switch now | `system.set_relay_state {state}` | `set_device_info {device_on}` |
 | clear | `count_down.delete_all_rules {}` | `remove_countdown_rules {remove_all: true}` |
 | add | `count_down.add_rule {enable: 1, delay, act, name: "deviceside"}` | `add_countdown_rule {enable: true, delay, desired_states: {on}}` |
-| read | `count_down.get_rules {}` (+ `system.get_sysinfo` in the same request) | `get_countdown_rules {}` (never `null` params: a P110 answers `-1008`), `get_device_info` |
+| read | `count_down.get_rules {}` (+ `system.get_sysinfo` in the same request) | `get_countdown_rules {"start_index": 0}` (never `null` or `{}` params: a P110 answers `-1008` to null, and python-kasa strips `{}`), `get_device_info` |
 | running | a rule with `enable: 1`; `remain` s; `act` 0 off, 1 on | a rule with `enable: true`; `remain` s; `desired_states.on` |
 
 - **Order: switch, clear, add.** Switching first matters: on IOT an off cancels a running rule, and an on to a device
