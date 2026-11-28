@@ -15,6 +15,14 @@ KEYS = ("zigbee2mqtt", "zha", "shelly", "hue", "matter")  # the real bundles, in
 GROUP = "/group.svg"
 
 
+REAL_CARD_ORDER = gf.CARD_ORDER
+
+
+@pytest.fixture(autouse=True)
+def card_order(monkeypatch):
+    monkeypatch.setattr(gf, "CARD_ORDER", KEYS)
+
+
 RIDE = SimpleNamespace(rides=SimpleNamespace(action="set_attributes", domain="scene", integration="homeassistant"))
 
 
@@ -275,8 +283,9 @@ def test_check_fails_on_a_stale_table_until_it_is_regenerated(tmp_path, capsys, 
     assert "old" not in text
 
 
-def test_the_checked_in_table_matches_the_real_adapters():
+def test_the_checked_in_table_matches_the_real_adapters(monkeypatch):
     """The table is generated from the scopes: run the real check so local pytest catches a scope that drifts it."""
+    monkeypatch.setattr(gf, "CARD_ORDER", REAL_CARD_ORDER)
     assert gf.main(["--check"]) == 0
 
 
@@ -366,11 +375,12 @@ def test_a_legend_link_to_no_heading_fails(tmp_path, monkeypatch, no_blockers):
         gf.main(["--check"], FakeRegistry(*every_row()), readme)
 
 
-def test_the_real_zha_turn_off_with_timer_cell_is_blank_z2m_s_served_and_matter_and_hue_are_marked():
+def test_the_real_zha_turn_off_with_timer_cell_is_blank_z2m_s_served_and_matter_and_hue_are_marked(monkeypatch):
     """Tuya may support it on Zigbee (docs/integrations.md), so only whole-integration impossibilities get the sign;
     Zigbee2MQTT serves it on Tuya's datapoint countdown, in Labs."""
+    monkeypatch.setattr(gf, "CARD_ORDER", REAL_CARD_ORDER)
     text = gf.generate(gf.AdapterRegistry.discover())
-    z2m, zha, shelly, hue, matter = cells(text, "Turn off with timer")[:5]
+    z2m, zha, matter, shelly, hue = cells(text, "Turn off with timer")[:5]
     assert zha.strip() == ""
     assert "/no.svg" not in z2m and "light: Labs" in z2m and "switch: Labs" in z2m
     assert "/no.svg" in hue and "/no.svg" in matter and "/no.svg" not in shelly
