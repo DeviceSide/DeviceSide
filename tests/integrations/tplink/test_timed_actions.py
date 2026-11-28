@@ -1,5 +1,6 @@
-"""TP-Link turn_on_for: switch, clear the rules, add the countdown, then one read-back."""
+"""TP-Link turn_on_for and turn_off_for (one adapter base, timed.py): the switch, the clear, the add, one read-back."""
 
+import sys
 from unittest.mock import call as query_call
 
 import pytest
@@ -7,7 +8,8 @@ from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.deviceside.core.scope import Level
 from custom_components.deviceside.integrations.tplink.classes import IOT_LIGHT, TIMER_CAPABILITIES
-from custom_components.deviceside.integrations.tplink.turn_on_for import TpLinkTurnOnFor as Adapter
+from custom_components.deviceside.integrations.tplink.turn_off_for import TpLinkTurnOffFor
+from custom_components.deviceside.integrations.tplink.turn_on_for import TpLinkTurnOnFor
 
 from .conftest import CONFIRMED, SENT, call
 from ...conftest import allow_labs, refusal
@@ -22,10 +24,23 @@ from ...fixtures.tplink import (
     tplink_entry,
 )
 
-ON = True
+# Set per case by the autouse fixture below, so each test states one action and runs for both.
 # The countdown turns the device back: act 0 (off) after an on, 1 (on) after an off.
+ON = True
 ACT = 0
 SERVICE = "turn_on_for"
+Adapter = TpLinkTurnOnFor
+
+CASES = [
+    pytest.param((True, 0, "turn_on_for", TpLinkTurnOnFor), id="turn_on_for"),
+    pytest.param((False, 1, "turn_off_for", TpLinkTurnOffFor), id="turn_off_for"),
+]
+
+
+@pytest.fixture(autouse=True, params=CASES)
+def action_case(request, monkeypatch):
+    for name, value in zip(("ON", "ACT", "SERVICE", "Adapter"), request.param, strict=True):
+        monkeypatch.setattr(sys.modules[__name__], name, value)
 
 
 def iot_requests(delay: int, context: dict | None = None) -> list:
@@ -136,16 +151,18 @@ async def test_confirmed_needs_the_state_and_the_running_rule(hass, setup_produc
     ]
 
 
-@pytest.mark.parametrize(
-    "held",
-    [
-        {"rule_list": []},  # no rule
-        {"rule_list": [{"enable": 0, "delay": 0, "act": ACT, "remain": 0}]},  # a spent one
-        {"rule_list": [{"enable": 1, "delay": 4, "act": ACT, "remain": 4}]},  # another delay
-        {"rule_list": [{"enable": 1, "delay": 5, "act": 1 - ACT, "remain": 5}]},  # the other way
-    ],
-)
-async def test_iot_without_the_running_rule_reports_sent(hass, setup_production, held):
+# Each is a read-back that leaves the rule unconfirmed; the rules are built in the test, from the case's ACT.
+HELD = {
+    "no_rule": lambda act: [],
+    "spent": lambda act: [{"enable": 0, "delay": 0, "act": act, "remain": 0}],
+    "other_delay": lambda act: [{"enable": 1, "delay": 4, "act": act, "remain": 4}],
+    "other_way": lambda act: [{"enable": 1, "delay": 5, "act": 1 - act, "remain": 5}],
+}
+
+
+@pytest.mark.parametrize("held_name", list(HELD))
+async def test_iot_without_the_running_rule_reports_sent(hass, setup_production, held_name):
+    held = {"rule_list": HELD[held_name](ACT)}
     rig = iot_rig(hass)
     wire = rig.wire
 
@@ -329,6 +346,9 @@ async def test_a_device_not_loaded_is_class_unknown(hass, setup_production):
 
 
 async def test_a_smart_light_refuses_light_fields(hass, setup_production):
+    # Only turn_on_for takes light fields; turn_off_for's request has none.
+    if not ON:
+        pytest.skip("turn_off_for has no light fields")
     allow_labs(hass)
     rig = smart_rig(hass, "light.bulb", DeviceType.Bulb)
 
