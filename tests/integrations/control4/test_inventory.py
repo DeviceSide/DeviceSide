@@ -32,8 +32,8 @@ ITEMS = [
     {"id": 300, "parentId": 14, "type": 7},
 ]
 CAPABILITIES = director_call("/api/v1/items/variables?varnames=Navigator%20Dynamic%20Capabilities")
-# One properties read per driver file, in the order of each file's first light item, then the capabilities.
-LOAD = [*(director_call(f"/api/v1/items/{driver}/properties") for driver in (90, 92, DRIVER_ITEM, OTHER_DRIVER))]
+# One properties read per unclassed driver file, in the order of each file's first light item, then the capabilities.
+LOAD = [*(director_call(f"/api/v1/items/{driver}/properties") for driver in (90, DRIVER_ITEM, OTHER_DRIVER))]
 LOAD.append(CAPABILITIES)
 
 
@@ -57,6 +57,7 @@ def group_director(members: str = "101,102,103", no_stop: tuple[int, ...] = ()) 
             rows = {
                 DRIVER_ITEM: [selector("Lights", members), selector("Tracked Light", "", multiselect=False)],
                 OTHER_DRIVER: [selector("Members", "101")],
+                92: [selector("Linked Lights", "101")],
             }.get(int(uri.split("/")[-2]), [])
             return json.dumps([{"name": "Log Level", "value": "3 - Info"}, *rows])
         if uri == CAPABILITIES.args[0]:
@@ -214,6 +215,7 @@ async def test_a_zigbee_3_light_runs_with_labs_off_and_another_driver_s_light_is
     add_control4_light(hass, entry, "light.desk", unique_id="103")
     allow_labs(hass, False)
 
+    assert not target(hass, "light.desk").is_group
     assert await call(hass, "stop", {"entity_id": "light.desk"}) == {
         "light.desk": {**CONFIRMED, "capability": "zigbee3_light"}
     }

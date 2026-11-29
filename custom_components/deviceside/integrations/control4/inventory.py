@@ -29,6 +29,10 @@ _LOGGER = logging.getLogger(__name__)
 
 # The group drivers whose groups were tested: the open-source Light Group driver and Finite Labs' Zigbee 3 Light Group.
 TESTED_GROUP_DRIVERS = frozenset({"light_group.c4z", "zigbee3_light_group.c4z"})
+ZIGBEE3_LIGHT_DRIVER = "zigbee3_light.c4z"
+# Classed single-light drivers (classes.DRIVER_CLASSES), never read as group drivers: a selector added by an update
+# would otherwise take their lights out of their class.
+LIGHT_DRIVERS = frozenset({ZIGBEE3_LIGHT_DRIVER})
 # How core's control4 light platform picks its lights (light.py: CONTROL4_CATEGORY, CONTROL4_ENTITY_TYPE).
 _LIGHTS_CATEGORY = "lights"
 _LIGHT_ITEM_TYPE = 7
@@ -111,11 +115,14 @@ async def _properties(director: Any, driver: int) -> list[dict[str, Any]]:
 
 
 async def _load_groups(director: Any, drivers: dict[int, dict[str, Any]], inventory: Inventory) -> None:
-    """One read per driver file says whether it is a group driver; a tested one's groups are each read for members."""
+    """One read per unclassed driver file says whether it is a group driver; a tested one's groups are each read for
+    members."""
     by_file: dict[str, list[tuple[int, int]]] = {}
     for light, driver in sorted(drivers.items()):
         by_file.setdefault(driver.get("filename", ""), []).append((driver["id"], light))
     for file, lights in by_file.items():
+        if file in LIGHT_DRIVERS:
+            continue
         first, *rest = lights
         try:
             properties = await _properties(director, first[0])

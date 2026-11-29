@@ -26,7 +26,7 @@ NO_STOP = "no_stop"
 ZIGBEE3_LIGHT = "zigbee3_light"
 CLASSES = {name: frozenset({Platform.LIGHT}) for name in (NO_STOP, ZIGBEE3_LIGHT, OTHER)}
 # A light's class by its driver's file, where that alone decides it.
-DRIVER_CLASSES = {"zigbee3_light.c4z": ZIGBEE3_LIGHT}
+DRIVER_CLASSES = {inventory.ZIGBEE3_LIGHT_DRIVER: ZIGBEE3_LIGHT}
 
 _SOURCE = DOCS_URL + "docs/integrations/control4/index.md#lights-whose-driver-cant-stop-a-ramp"
 _WHAT = "lights whose driver can't stop a ramp"

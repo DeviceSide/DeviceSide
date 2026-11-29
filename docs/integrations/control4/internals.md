@@ -34,8 +34,8 @@ One section per adapter module, named after it.
 Read as each Control4 entry loads and held, since `expand_group` and `capability` have no I/O. A light item's
 driver is its parent item, in core's item list (`runtime_data.director_all_items`).
 
-- **Groups.** One properties read (`GET /api/v1/items/<driver>/properties`) per light driver file: a driver with a
-  multi-select `DEVICE_SELECTOR` property is a group driver, listing its members' item ids. A tested one's groups
+- **Groups.** One properties read (`GET /api/v1/items/<driver>/properties`) per unclassed light driver file: a driver
+  with a multi-select `DEVICE_SELECTOR` property is a group driver, listing its members' item ids. A tested one's groups
   (`light_group.c4z`, `zigbee3_light_group.c4z`) are each read; any other's membership is left unknown. A member is the
   HA light entity with that unique ID; one with none is left out. A group whose read fails runs as a plain light,
   logged. Control4's Hue driver can stand for a Hue bridge group, whose members are on the bridge, so it is a plain
