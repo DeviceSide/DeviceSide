@@ -1310,6 +1310,60 @@
    "request": {},
    "targets": [
     [
+     "light.left",
+     "light.left",
+     false
+    ]
+   ]
+  },
+  "result": [
+   {
+    "clamped_to": null,
+    "classes": "other",
+    "data": null,
+    "detail": null,
+    "entity_id": "light.left",
+    "integration": "control4",
+    "member_classes": null,
+    "status": "confirmed"
+   }
+  ],
+  "wire": [
+   [
+    [
+     "director._call",
+     [
+      "send_post_request",
+      "/api/v1/items/101/commands",
+      "SET_BRIGHTNESS_STOP",
+      {}
+     ],
+     {}
+    ],
+    "{}"
+   ],
+   [
+    [
+     "director._call",
+     [
+      "send_get_request",
+      "/api/v1/items/101/variables?varnames=Brightness%20Percent,LIGHT_LEVEL,Brightness%20Target%20Percent"
+     ],
+     {}
+    ],
+    "[{\"id\": 101, \"varName\": \"Brightness Percent\", \"value\": 40.0}, {\"id\": 101, \"varName\": \"Brightness Target Percent\", \"value\": 40.0}]"
+   ]
+  ]
+ },
+ {
+  "action": "stop",
+  "integration": "control4",
+  "request": {
+   "dropped": [],
+   "own": null,
+   "request": {},
+   "targets": [
+    [
      "light.neighbor",
      "light.neighbor",
      false

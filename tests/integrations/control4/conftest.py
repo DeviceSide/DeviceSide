@@ -2,7 +2,7 @@ from unittest.mock import call as director_call
 
 import pytest
 
-from custom_components.deviceside.integrations.control4 import director
+from custom_components.deviceside.integrations.control4 import director, inventory
 
 from ...conftest import allow_labs, unload_mock_entries
 from ...fixtures.control4 import ITEM, FakeDirector, add_control4_light, control4_entry
@@ -13,7 +13,7 @@ unload_mock_control4_entries = unload_mock_entries("control4")
 
 @pytest.fixture(autouse=True)
 async def labs_on(hass, setup_production):
-    """Every class but `zigbee3_light` is in Labs, so the tests run with the Labs option on."""
+    """A light whose driver says nothing of stopping is unclassed, so in Labs: the tests run with the Labs option on."""
     allow_labs(hass)
 
 
@@ -36,6 +36,12 @@ HALT = director_call(f"/api/v1/items/{ITEM}/commands", "SET_BRIGHTNESS_STOP", {}
 
 def ramp(level: int, time_ms: int):
     return director_call(f"/api/v1/items/{ITEM}/commands", "RAMP_TO_LEVEL", {"LEVEL": level, "TIME": time_ms})
+
+
+def unclassed(hass) -> None:
+    """Each Control4 entry's inventory loaded empty: its lights say nothing of stopping."""
+    for entry in hass.config_entries.async_entries("control4"):
+        inventory._held(hass)[entry.entry_id] = inventory.Inventory()
 
 
 def dimmable_lamp(hass, brightness: float = 40, on: bool = True, **kwargs) -> FakeDirector:

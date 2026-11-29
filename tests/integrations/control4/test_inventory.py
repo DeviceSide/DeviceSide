@@ -92,7 +92,7 @@ def test_a_group_driver_lists_its_lights_in_a_multi_select_device_selector():
     assert inventory.members_property([{"name": "Log Level", "value": "3 - Info"}]) is None
 
 
-def test_only_a_light_that_says_so_can_t_stop():
+def test_a_light_s_stop_flag_is_read_where_it_says_one():
     rows = [
         capabilities(1, False),
         capabilities(2, True),
@@ -100,7 +100,7 @@ def test_only_a_light_that_says_so_can_t_stop():
         {"id": 4, "value": "x"},
         {"value": {}},
     ]
-    assert inventory.parse_no_stop(rows) == frozenset({1})
+    assert inventory.parse_stops(rows) == {1: False, 2: True}
 
 
 def test_a_light_item_s_driver_is_its_parent():
@@ -176,9 +176,9 @@ async def test_a_group_whose_members_cant_be_read_is_a_plain_light(hass, caplog)
 
     assert not target(hass, "light.office").is_group
     assert "its lights run as plain lights" in caplog.text
-    assert "every light is taken to stop" in caplog.text
+    assert "lights not classed by their driver run only with Labs on" in caplog.text
     assert str(DRIVER_ITEM) not in caplog.text
-    assert INTEGRATION.capability(hass, target(hass, "light.left")) == "other"
+    assert INTEGRATION.capability(hass, target(hass, "light.left")) is None
 
 
 async def test_setup_loads_a_loaded_entry_and_again_when_it_loads(hass, setup_production):
@@ -210,16 +210,19 @@ async def test_a_light_whose_driver_can_t_stop_is_refused_every_move_with_nothin
     }
 
 
-async def test_a_zigbee_3_light_runs_with_labs_off_and_another_driver_s_light_is_refused(hass):
+async def test_with_labs_off_a_light_runs_on_its_driver_or_on_saying_it_can_stop(hass):
+    """A Zigbee 3 light runs by its driver, saying nothing of stopping; another runs where it says it can stop."""
     entry = await office(hass, group_director())
     add_control4_light(hass, entry, "light.desk", unique_id="103")
+    add_control4_light(hass, entry, "light.porch", unique_id="999")
     allow_labs(hass, False)
 
     assert not target(hass, "light.desk").is_group
     assert await call(hass, "stop", {"entity_id": "light.desk"}) == {
         "light.desk": {**CONFIRMED, "capability": "zigbee3_light"}
     }
-    assert await refusal(hass, "stop", {"entity_id": "light.left"}) == "labs_off"
+    assert await call(hass, "stop", {"entity_id": "light.left"}) == {"light.left": {**CONFIRMED, "capability": "other"}}
+    assert await refusal(hass, "stop", {"entity_id": "light.porch"}) == "labs_off"
 
 
 async def test_a_zigbee_3_light_that_says_it_can_t_stop_is_no_stop(hass):

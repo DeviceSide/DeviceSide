@@ -14,21 +14,21 @@ item is refused (`not_addressable`).
 
 ## Device classes
 
-DeviceSide sends every Control4 light the same commands, and the light's driver decides what they do, so it tells
-lights apart by their driver.
+Every Control4 light gets the same commands, and its driver decides what they do, so classes follow the driver.
 
 ### Zigbee 3 Light driver
 
 A light on Finite Labs' "Zigbee 3 Light" driver. A raise or lower ramps smoothly from where the light is, and `stop`
 halts it where it is, whichever way it runs. Tried on Hue White Ambiance 5/6" Retrofit Downlights
 ([`LTD010`](../../device-compatibility.md#hue-white-ambiance-56-retrofit-downlight), Philips 5996411U5) joined to
-Control4's Zigbee mesh with no Hue bridge, alone and as a light group, by one contributor
+Control4's Zigbee with no Hue bridge, alone and grouped, by one contributor
 ([measurements](internals.md#tested-behavior)). Other bulbs on this driver get the same commands, untried.
 
 ### Control4 lights
 
-Every other driver. No other driver has been seen to ramp and stop. If you try another driver, please report whether
-`stop` halts the ramp where it is: Integrations >
+Every other driver that says it can stop a ramp. It gets the Zigbee 3 Light driver's commands, untried: the ramp is the
+one Home Assistant sends every Control4 dimmer ([why](internals.md#what-decides-the-call)). A driver that says nothing
+runs only with Labs on. If you try one, please report whether `stop` halts the ramp where it is: Integrations >
 [DeviceSide](https://my.home-assistant.io/redirect/integration/?domain=deviceside) > Configure > Report a device test
 result or bug. One report per driver.
 
@@ -46,7 +46,6 @@ The light runs the ramp itself, and `stop` reads back where it halted.
 - A ramp takes at most about 65 s, so a longer `sweep_time` is clamped.
 - Changing direction, or the limit, mid-ramp with no `stop` between costs that move up to a quarter of a second: the
   light is halted first, then moved from where it stopped.
-- Some drivers can't ramp or stop: see [device classes](#device-classes).
 - Calling the same raise or lower again while its ramp runs, as a remote that repeats while held does, sends nothing
   (`already_fading`). The ramp keeps its speed.
 

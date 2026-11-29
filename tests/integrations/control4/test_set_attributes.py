@@ -8,7 +8,7 @@ from homeassistant.exceptions import HomeAssistantError
 from custom_components.deviceside.core.scope import Level
 from custom_components.deviceside.integrations.control4.set_attributes import Control4SetAttributes
 
-from .conftest import CONFIRMED, LAMP, SENT, dimmable_lamp
+from .conftest import CONFIRMED, LAMP, SENT, dimmable_lamp, unclassed
 from ...conftest import allow_labs, call, refusal, result, sent
 from ...fixtures.control4 import ITEM, FakeDirector, add_control4_light, control4_entry, failing
 
@@ -186,8 +186,9 @@ async def test_a_light_that_cant_be_addressed_is_refused(hass):
     )
 
 
-async def test_refused_while_the_labs_option_is_off(hass):
+async def test_a_light_that_says_nothing_of_stopping_is_refused_while_the_labs_option_is_off(hass):
     director = dimmable_lamp(hass)
+    unclassed(hass)
     allow_labs(hass, on=False)
 
     assert await refusal(hass, "set_attributes", {**LAMP, "color_temp_kelvin": 2700}) == "labs_off"
@@ -209,7 +210,11 @@ def test_scope():
     assert scope.confirmable
     assert scope.domains == {"light": Level.VERIFIED}
     assert scope.fields == {"color_temp_kelvin": Level.VERIFIED}
-    assert scope.capabilities == {"zigbee3_light": Level.VERIFIED, "no_stop": Level.LABS, "other": Level.LABS}
+    assert scope.capabilities == {
+        "zigbee3_light": Level.VERIFIED,
+        "no_stop": Level.DOCUMENTED,
+        "other": Level.DOCUMENTED,
+    }
     assert scope.unlisted == {"color_temp_kelvin"}
 
 

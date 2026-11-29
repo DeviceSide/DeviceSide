@@ -6,7 +6,7 @@ docs/integrations/control4/internals.md, `inventory`.
 - Groups: a light whose driver lists lights in a multi-select device selector property is a native group: one light
   item that takes one command and sends it to its lights itself. A tested group driver's groups expand to their
   members; any other's have unknown membership, which core runs in Labs, as one command.
-- No stop: the light items whose own capabilities say `supports_brightness_stop: false`.
+- Stops: what each light item's own capabilities say of `supports_brightness_stop`, where they say it.
 - Drivers: each light item's driver file, from the same item list.
 """
 
@@ -44,10 +44,10 @@ _KEY = "control4_inventory"
 @dataclass(slots=True)
 class Inventory:
     """One Control4 entry's: each group's light item id to its members' item ids (None for an untested group driver's),
-    the items that say they can't stop, and each light item's driver file."""
+    whether each item says it can stop a ramp, where it says, and each light item's driver file."""
 
     groups: dict[int, tuple[int, ...] | None] = field(default_factory=dict)
-    no_stop: frozenset[int] = frozenset()
+    stops: dict[int, bool] = field(default_factory=dict)
     drivers: dict[int, str] = field(default_factory=dict)
 
 
@@ -100,14 +100,18 @@ def parse_members(properties: list[dict[str, Any]], name: str) -> tuple[int, ...
     return tuple(int(part) for part in str(value or "").split(",") if part.strip().isdecimal())
 
 
-def parse_no_stop(rows: list[dict[str, Any]]) -> frozenset[int]:
-    """The items whose capabilities say `supports_brightness_stop: false`."""
-    no_stop = set()
+def parse_stops(rows: list[dict[str, Any]]) -> dict[int, bool]:
+    """Each item's `supports_brightness_stop`, for the items whose capabilities give it as true or false."""
+    stops = {}
     for row in rows:
         dynamic = row.get("value", {}).get("DynamicCapabilities") if isinstance(row.get("value"), dict) else None
-        if isinstance(dynamic, dict) and dynamic.get("supports_brightness_stop") is False and "id" in row:
-            no_stop.add(row["id"])
-    return frozenset(no_stop)
+        if (
+            isinstance(dynamic, dict)
+            and isinstance(stop := dynamic.get("supports_brightness_stop"), bool)
+            and "id" in row
+        ):
+            stops[row["id"]] = stop
+    return stops
 
 
 async def _properties(director: Any, driver: int) -> list[dict[str, Any]]:
@@ -149,25 +153,27 @@ async def _load_groups(director: Any, drivers: dict[int, dict[str, Any]], invent
 
 async def load(hass: HomeAssistant, control4: ConfigEntry) -> None:
     """Read the entry's groups and stop flags and hold them, replacing what was held for it. A group whose read fails
-    runs as a plain light; a failed capabilities read leaves every light in the default class."""
+    runs as a plain light; a failed capabilities read leaves the stop flags empty."""
     runtime = getattr(control4, "runtime_data", None)
     director = getattr(runtime, "director", None)
     drivers = light_drivers(getattr(runtime, "director_all_items", None) or [])
     inventory = Inventory(drivers={light: driver.get("filename", "") for light, driver in drivers.items()})
     await _load_groups(director, drivers, inventory)
     try:
-        inventory.no_stop = parse_no_stop(json.loads(await director.send_get_request(_CAPABILITIES_URI)))
-    except Exception as err:  # noqa: BLE001 - the lights then keep the default class, as before
+        inventory.stops = parse_stops(json.loads(await director.send_get_request(_CAPABILITIES_URI)))
+    except Exception as err:  # noqa: BLE001 - a light that says nothing is unclassed, so in Labs (classes.py)
         _LOGGER.warning(
-            "Control4 lights' capabilities couldn't be read (%s); every light is taken to stop",
+            "Control4 lights' capabilities couldn't be read (%s); lights not classed by their driver run only with "
+            "Labs on",
             describe(err),
         )
     _held(hass)[control4.entry_id] = inventory
     _LOGGER.debug(
-        "control4: %d light groups with %s members; %d lights can't stop",
+        "control4: %d light groups with %s members; %d lights can't stop, %d say nothing of it",
         len(inventory.groups),
         [None if members is None else len(members) for members in inventory.groups.values()],
-        len(inventory.no_stop),
+        sum(not stop for stop in inventory.stops.values()),
+        len(drivers.keys() - inventory.stops.keys()),
     )
 
 
