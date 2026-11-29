@@ -3,10 +3,11 @@ and which lights' drivers say they can't stop a ramp (classes.py). Read as each 
 so expand_group and capability() need no I/O. A change made in Composer shows after the Control4 entry next reloads.
 docs/integrations/control4/internals.md, `inventory`.
 
-- Groups: a light group made with the open-source Light Group driver (`light_group.c4z`) is a native group: one light
-  item that takes one command and sends it to its lights itself. Its members are light item ids in the driver's
-  `Lights` property.
+- Groups: a light whose driver lists lights in a multi-select device selector property is a native group: one light
+  item that takes one command and sends it to its lights itself. A tested group driver's groups expand to their
+  members; any other's have unknown membership, which core runs in Labs, as one command.
 - No stop: the light items whose own capabilities say `supports_brightness_stop: false`.
+- Drivers: each light item's driver file, from the same item list.
 """
 
 import json
@@ -26,9 +27,15 @@ from ...core.runtime import get_runtime
 
 _LOGGER = logging.getLogger(__name__)
 
-GROUP_DRIVER = "light_group.c4z"
-# The group driver's property holding its lights' item ids, comma-separated.
-MEMBERS_PROPERTY = "Lights"
+# The group drivers whose groups were tested: the open-source Light Group driver and Finite Labs' Zigbee 3 Light Group.
+TESTED_GROUP_DRIVERS = frozenset({"light_group.c4z", "zigbee3_light_group.c4z"})
+ZIGBEE3_LIGHT_DRIVER = "zigbee3_light.c4z"
+# Classed single-light drivers (classes.DRIVER_CLASSES), never read as group drivers: a selector added by an update
+# would otherwise take their lights out of their class.
+LIGHT_DRIVERS = frozenset({ZIGBEE3_LIGHT_DRIVER})
+# How core's control4 light platform picks its lights (light.py: CONTROL4_CATEGORY, CONTROL4_ENTITY_TYPE).
+_LIGHTS_CATEGORY = "lights"
+_LIGHT_ITEM_TYPE = 7
 # Every item's capabilities in one request.
 _CAPABILITIES_URI = f"/api/v1/items/variables?varnames={quote(CAPABILITIES)}"
 _KEY = "control4_inventory"
@@ -36,11 +43,12 @@ _KEY = "control4_inventory"
 
 @dataclass(slots=True)
 class Inventory:
-    """One Control4 entry's: each group's light item id to its members' item ids, and the items that say they can't
-    stop."""
+    """One Control4 entry's: each group's light item id to its members' item ids (None for an untested group driver's),
+    the items that say they can't stop, and each light item's driver file."""
 
-    groups: dict[int, tuple[int, ...]] = field(default_factory=dict)
+    groups: dict[int, tuple[int, ...] | None] = field(default_factory=dict)
     no_stop: frozenset[int] = frozenset()
+    drivers: dict[int, str] = field(default_factory=dict)
 
 
 def _held(hass: HomeAssistant) -> dict[str, Inventory]:
@@ -67,17 +75,28 @@ def expand_group(hass: HomeAssistant, target: Target) -> list[Target] | None:
     return resolve_members(hass, get_runtime(hass).registry, target, "control4", (str(member) for member in members))
 
 
-def group_items(items: list[dict[str, Any]]) -> list[tuple[int, int]]:
-    """(driver item, light item) for each Light Group driver group in the Director's item list, as core holds it
-    (runtime_data.director_all_items): the light item is the one whose parent is the driver's, as core ties a light
-    entity to its device."""
-    parents = {item["id"] for item in items if item.get("filename") == GROUP_DRIVER and "id" in item}
-    return [(item["parentId"], item["id"]) for item in items if item.get("parentId") in parents and "id" in item]
+def light_drivers(items: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
+    """Each light item's driver item, the light's parent in core's item list (runtime_data.director_all_items)."""
+    by_id = {item["id"]: item for item in items if "id" in item}
+    return {
+        item["id"]: by_id[item["parentId"]]
+        for item in by_id.values()
+        if item.get("type") == _LIGHT_ITEM_TYPE
+        and _LIGHTS_CATEGORY in item.get("categories", ())
+        and item.get("parentId") in by_id
+    }
 
 
-def parse_members(properties: list[dict[str, Any]]) -> tuple[int, ...]:
-    """The light item ids in the driver's `Lights` property; none for a group with no lights chosen."""
-    value = next((row.get("value") for row in properties if row.get("name") == MEMBERS_PROPERTY), None)
+def members_property(properties: list[dict[str, Any]]) -> str | None:
+    """The name of the driver's multi-select device selector, the property a group driver lists its lights in."""
+    return next(
+        (row["name"] for row in properties if row.get("type") == "DEVICE_SELECTOR" and row.get("multiselect")), None
+    )
+
+
+def parse_members(properties: list[dict[str, Any]], name: str) -> tuple[int, ...]:
+    """The light item ids in the driver's property `name`; none for a group with no lights chosen."""
+    value = next((row.get("value") for row in properties if row.get("name") == name), None)
     return tuple(int(part) for part in str(value or "").split(",") if part.strip().isdecimal())
 
 
@@ -91,21 +110,51 @@ def parse_no_stop(rows: list[dict[str, Any]]) -> frozenset[int]:
     return frozenset(no_stop)
 
 
+async def _properties(director: Any, driver: int) -> list[dict[str, Any]]:
+    return json.loads(await director.send_get_request(f"/api/v1/items/{driver}/properties"))
+
+
+async def _load_groups(director: Any, drivers: dict[int, dict[str, Any]], inventory: Inventory) -> None:
+    """One read per unclassed driver file says whether it is a group driver; a tested one's groups are each read for
+    members."""
+    by_file: dict[str, list[tuple[int, int]]] = {}
+    for light, driver in sorted(drivers.items()):
+        by_file.setdefault(driver.get("filename", ""), []).append((driver["id"], light))
+    for file, lights in by_file.items():
+        if file in LIGHT_DRIVERS:
+            continue
+        first, *rest = lights
+        try:
+            properties = await _properties(director, first[0])
+        except Exception as err:  # noqa: BLE001 - only that driver's lights are left plain lights
+            _LOGGER.warning(
+                "A Control4 light driver's properties couldn't be read (%s); its lights run as plain lights",
+                describe(err),
+            )
+            continue
+        if (name := members_property(properties)) is None:
+            continue
+        if file not in TESTED_GROUP_DRIVERS:
+            inventory.groups.update(dict.fromkeys((light for _, light in lights), None))
+            continue
+        inventory.groups[first[1]] = parse_members(properties, name)
+        for driver, light in rest:
+            try:
+                inventory.groups[light] = parse_members(await _properties(director, driver), name)
+            except Exception as err:  # noqa: BLE001 - one group's failure leaves only that group a plain light
+                _LOGGER.warning(
+                    "A Control4 light group's members couldn't be read (%s); it runs as a plain light", describe(err)
+                )
+
+
 async def load(hass: HomeAssistant, control4: ConfigEntry) -> None:
     """Read the entry's groups and stop flags and hold them, replacing what was held for it. A group whose read fails
     runs as a plain light; a failed capabilities read leaves every light in the default class."""
     runtime = getattr(control4, "runtime_data", None)
     director = getattr(runtime, "director", None)
-    items = getattr(runtime, "director_all_items", None) or []
-    inventory = Inventory()
-    for driver, light in group_items(items):
-        try:
-            properties = json.loads(await director.send_get_request(f"/api/v1/items/{driver}/properties"))
-            inventory.groups[light] = parse_members(properties)
-        except Exception as err:  # noqa: BLE001 - one group's failure leaves only that group a plain light
-            _LOGGER.warning(
-                "A Control4 light group's members couldn't be read (%s); it runs as a plain light", describe(err)
-            )
+    drivers = light_drivers(getattr(runtime, "director_all_items", None) or [])
+    inventory = Inventory(drivers={light: driver.get("filename", "") for light, driver in drivers.items()})
+    await _load_groups(director, drivers, inventory)
     try:
         inventory.no_stop = parse_no_stop(json.loads(await director.send_get_request(_CAPABILITIES_URI)))
     except Exception as err:  # noqa: BLE001 - the lights then keep the default class, as before
@@ -117,7 +166,7 @@ async def load(hass: HomeAssistant, control4: ConfigEntry) -> None:
     _LOGGER.debug(
         "control4: %d light groups with %s members; %d lights can't stop",
         len(inventory.groups),
-        [len(members) for members in inventory.groups.values()],
+        [None if members is None else len(members) for members in inventory.groups.values()],
         len(inventory.no_stop),
     )
 

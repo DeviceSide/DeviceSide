@@ -12,18 +12,33 @@ from custom_components.deviceside.core.runtime import get_runtime
 from custom_components.deviceside.integrations.control4 import INTEGRATION, inventory
 
 from .conftest import CONFIRMED, SENT
-from ...conftest import call, refusal
+from ...conftest import allow_labs, call, refusal
 from ...fixtures.control4 import FakeDirector, add_control4_light, control4_entry, failing
 
 DRIVER_ITEM, GROUP = 199, 200
+# An untested group driver's driver item and its group's light item.
+OTHER_DRIVER, OTHER_GROUP = 94, 204
+# A light item as core's control4 light platform picks one.
+LIGHT = {"type": 7, "categories": ["lights"]}
 ITEMS = [
     {"id": DRIVER_ITEM, "parentId": 14, "filename": "light_group.c4z"},
-    {"id": GROUP, "parentId": DRIVER_ITEM},
+    {"id": GROUP, "parentId": DRIVER_ITEM, **LIGHT},
     {"id": 90, "parentId": 14, "filename": "zigbee_light.c4z"},
-    {"id": 101, "parentId": 90},
+    {"id": 101, "parentId": 90, **LIGHT},
+    {"id": 92, "parentId": 14, "filename": "zigbee3_light.c4z"},
+    {"id": 103, "parentId": 92, **LIGHT},
+    {"id": OTHER_DRIVER, "parentId": 14, "filename": "other_group.c4z"},
+    {"id": OTHER_GROUP, "parentId": OTHER_DRIVER, **LIGHT},
+    {"id": 300, "parentId": 14, "type": 7},
 ]
-PROPERTIES = director_call(f"/api/v1/items/{DRIVER_ITEM}/properties")
 CAPABILITIES = director_call("/api/v1/items/variables?varnames=Navigator%20Dynamic%20Capabilities")
+# One properties read per unclassed driver file, in the order of each file's first light item, then the capabilities.
+LOAD = [*(director_call(f"/api/v1/items/{driver}/properties") for driver in (90, DRIVER_ITEM, OTHER_DRIVER))]
+LOAD.append(CAPABILITIES)
+
+
+def selector(name: str, value: str, multiselect: bool = True) -> dict:
+    return {"name": name, "type": "DEVICE_SELECTOR", "multiselect": multiselect, "value": value}
 
 
 def capabilities(item: int, stops: bool | None) -> dict:
@@ -39,7 +54,12 @@ def group_director(members: str = "101,102,103", no_stop: tuple[int, ...] = ()) 
 
     async def get(uri: str) -> str:
         if uri.endswith("/properties"):
-            return json.dumps([{"name": "Log Level", "value": "3 - Info"}, {"name": "Lights", "value": members}])
+            rows = {
+                DRIVER_ITEM: [selector("Lights", members), selector("Tracked Light", "", multiselect=False)],
+                OTHER_DRIVER: [selector("Members", "101")],
+                92: [selector("Linked Lights", "101")],
+            }.get(int(uri.split("/")[-2]), [])
+            return json.dumps([{"name": "Log Level", "value": "3 - Info"}, *rows])
         if uri == CAPABILITIES.args[0]:
             rows = [capabilities(item, item not in no_stop) for item in (GROUP, 101, 102, *no_stop)]
             return json.dumps([*rows, capabilities(90, None), {"id": 91, "value": "x"}])
@@ -65,8 +85,11 @@ def target(hass, entity_id: str):
     return resolve(hass, get_runtime(hass).registry, entity_id)
 
 
-def test_the_driver_s_light_item_is_the_group():
-    assert inventory.group_items(ITEMS) == [(DRIVER_ITEM, GROUP)]
+def test_a_group_driver_lists_its_lights_in_a_multi_select_device_selector():
+    assert inventory.members_property([selector("Tracked Light", "", False), selector("Member Lights", "1")]) == (
+        "Member Lights"
+    )
+    assert inventory.members_property([{"name": "Log Level", "value": "3 - Info"}]) is None
 
 
 def test_only_a_light_that_says_so_can_t_stop():
@@ -80,10 +103,22 @@ def test_only_a_light_that_says_so_can_t_stop():
     assert inventory.parse_no_stop(rows) == frozenset({1})
 
 
+def test_a_light_item_s_driver_is_its_parent():
+    """Only light items core makes entities of: type 7, in the lights category."""
+    drivers = inventory.light_drivers([*ITEMS, {"parentId": 1}])
+    assert {light: driver["filename"] for light, driver in drivers.items()} == {
+        GROUP: "light_group.c4z",
+        101: "zigbee_light.c4z",
+        103: "zigbee3_light.c4z",
+        OTHER_GROUP: "other_group.c4z",
+    }
+
+
 def test_members_are_the_lights_property_s_item_ids():
-    assert inventory.parse_members([{"name": "Lights", "value": "2415, 2411,x"}]) == (2415, 2411)
-    assert inventory.parse_members([{"name": "Lights", "value": ""}]) == ()
-    assert inventory.parse_members([]) == ()
+    assert inventory.parse_members([{"name": "Lights", "value": "2415, 2411,x"}], "Lights") == (2415, 2411)
+    assert inventory.parse_members([{"name": "Lights", "value": "2415"}], "Member Lights") == ()
+    assert inventory.parse_members([{"name": "Lights", "value": ""}], "Lights") == ()
+    assert inventory.parse_members([], "Lights") == ()
 
 
 async def test_a_group_expands_to_its_lights_with_entities(hass):
@@ -94,7 +129,7 @@ async def test_a_group_expands_to_its_lights_with_entities(hass):
     assert group.is_group
     assert [member.entity_id for member in INTEGRATION.expand_group(hass, group)] == ["light.left", "light.right"]
     assert not target(hass, "light.left").is_group
-    assert director.send_get_request.await_args_list == [PROPERTIES, CAPABILITIES]
+    assert director.send_get_request.await_args_list == LOAD
 
 
 MEMBERS = {"capabilities": ["other"], "member_capabilities": {"light.left": "other", "light.right": "other"}}
@@ -140,7 +175,7 @@ async def test_a_group_whose_members_cant_be_read_is_a_plain_light(hass, caplog)
     await office(hass, director)
 
     assert not target(hass, "light.office").is_group
-    assert "it runs as a plain light" in caplog.text
+    assert "its lights run as plain lights" in caplog.text
     assert "every light is taken to stop" in caplog.text
     assert str(DRIVER_ITEM) not in caplog.text
     assert INTEGRATION.capability(hass, target(hass, "light.left")) == "other"
@@ -158,7 +193,7 @@ async def test_setup_loads_a_loaded_entry_and_again_when_it_loads(hass, setup_pr
     director.send_get_request.reset_mock()
     entry.mock_state(hass, ConfigEntryState.LOADED)
     await hass.async_block_till_done()
-    assert director.send_get_request.await_args_list == [PROPERTIES, CAPABILITIES]
+    assert director.send_get_request.await_args_list == LOAD
 
 
 async def test_a_light_whose_driver_can_t_stop_is_refused_every_move_with_nothing_sent(hass):
@@ -173,3 +208,57 @@ async def test_a_light_whose_driver_can_t_stop_is_refused_every_move_with_nothin
     assert await call(hass, "stop", {"entity_id": "light.right"}) == {
         "light.right": {**CONFIRMED, "capability": "other"}
     }
+
+
+async def test_a_zigbee_3_light_runs_with_labs_off_and_another_driver_s_light_is_refused(hass):
+    entry = await office(hass, group_director())
+    add_control4_light(hass, entry, "light.desk", unique_id="103")
+    allow_labs(hass, False)
+
+    assert not target(hass, "light.desk").is_group
+    assert await call(hass, "stop", {"entity_id": "light.desk"}) == {
+        "light.desk": {**CONFIRMED, "capability": "zigbee3_light"}
+    }
+    assert await refusal(hass, "stop", {"entity_id": "light.left"}) == "labs_off"
+
+
+async def test_a_zigbee_3_light_that_says_it_can_t_stop_is_no_stop(hass):
+    entry = await office(hass, group_director(no_stop=(103,)))
+    add_control4_light(hass, entry, "light.desk", unique_id="103")
+
+    assert INTEGRATION.capability(hass, target(hass, "light.desk")) == "no_stop"
+
+
+async def test_an_untested_group_driver_s_group_runs_whole_in_labs_alone(hass):
+    entry = await office(hass, group_director())
+    add_control4_light(hass, entry, "light.other", unique_id=str(OTHER_GROUP))
+    director = entry.runtime_data.director
+    director.log.clear()
+
+    group = target(hass, "light.other")
+    assert group.is_group
+    assert INTEGRATION.expand_group(hass, group) is None
+    assert await call(hass, "stop", {"entity_id": "light.other"}) == {"light.other": CONFIRMED}
+    assert {item for _, item in director.log} == {OTHER_GROUP}
+    allow_labs(hass, False)
+    assert await refusal(hass, "stop", {"entity_id": "light.other"}) == "labs_off"
+
+
+async def test_each_group_of_a_tested_driver_is_read(hass, caplog):
+    """The first group's read says the file is a group driver; the others are read for their members alone."""
+    director = group_director()
+    entry = control4_entry(hass, director)
+    entry.runtime_data.director_all_items = [
+        {"id": DRIVER_ITEM, "filename": "light_group.c4z"},
+        {"id": GROUP, "parentId": DRIVER_ITEM, **LIGHT},
+        {"id": 198, "filename": "light_group.c4z"},
+        {"id": 201, "parentId": 198, **LIGHT},
+    ]
+    await inventory.load(hass, entry)
+    held = inventory._held(hass)[entry.entry_id]
+    assert held.groups == {GROUP: (101, 102, 103), 201: ()}
+
+    failing(director, "send_get_request", after=1)
+    await inventory.load(hass, entry)
+    assert inventory._held(hass)[entry.entry_id].groups == {GROUP: (101, 102, 103)}
+    assert "it runs as a plain light" in caplog.text

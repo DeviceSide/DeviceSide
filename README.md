@@ -139,10 +139,15 @@ the automation editor. Because features run on the device, timers still work if 
 
 **[Control4](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md)**
 
-- [lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md#control4-lights): ⚪
+- [native groups](https://github.com/DeviceSide/DeviceSide/blob/main/docs/device-compatibility.md#native-groups): 🟢
   smooth brightness changes, set attributes while off, set scene while off, get attributes
-- [lights whose driver can't stop a ramp](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md#lights-whose-driver-cant-stop-a-ramp):
-  ⚪ set attributes while off, set scene while off, get attributes
+- [lights on the "Zigbee 3 Light" driver](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md#zigbee-3-light-driver):
+  🟢 smooth brightness changes, set attributes while off, set scene while off, get attributes
+- ⚪ Labs:
+  - [lights](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md#control4-lights):
+    smooth brightness changes, set attributes while off, set scene while off, get attributes
+  - [lights whose driver can't stop a ramp](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md#lights-whose-driver-cant-stop-a-ramp):
+    set attributes while off, set scene while off, get attributes
 
 Models and how each was tested are on the
 [compatibility page](https://github.com/DeviceSide/DeviceSide/blob/main/docs/device-compatibility.md). Details per

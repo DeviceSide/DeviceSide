@@ -4,6 +4,9 @@
 column: Control4
 capabilities:
   # The classes integrations/control4/classes.py names.
+  zigbee3_light:
+    phrase: lights on the "Zigbee 3 Light" driver
+    section: Zigbee 3 Light driver
   other:
     phrase: lights
     section: Control4 lights

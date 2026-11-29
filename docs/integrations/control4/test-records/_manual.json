@@ -32,6 +32,37 @@
         "set_attributes": "f399ca1a020d871a4949c887c39141b707418586",
         "stop": "c20575dbc522d1806f92df9ef300469f6970283b"
       }
+    },
+    {
+      "date": "2026-11-28",
+      "commit": "2c18b0a9137de24a4214ba407bda9801aa38558b",
+      "signed_by": "skialpine",
+      "devices": [
+        {"model": "LTD010", "manufacturer": "Signify Netherlands B.V.", "class": "zigbee3_light", "firmware": "1.163.5"}
+      ],
+      "calls": {
+        "get_attributes": "4487455a5d79f4f2b52158b5c8164327605a1485",
+        "lower_brightness": "923c38b6a75caba037163ef5dc47811f0bd88a71",
+        "raise_brightness": "32420a2a1df092467a307ac4d00f00dbba495103",
+        "set_attributes": "54cc3d83fed34b6a349af2a34845fd0cc42e57ac",
+        "stop": "dadbda317518e3f7c48b5f6667996349de62ead0"
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "commit": "2c18b0a9137de24a4214ba407bda9801aa38558b",
+      "signed_by": "skialpine",
+      "devices": [
+        {"model": "LTD010", "manufacturer": "Signify Netherlands B.V.", "class": "zigbee3_light", "firmware": "1.163.5"}
+      ],
+      "group": true,
+      "calls": {
+        "get_attributes": "4487455a5d79f4f2b52158b5c8164327605a1485",
+        "lower_brightness": "923c38b6a75caba037163ef5dc47811f0bd88a71",
+        "raise_brightness": "32420a2a1df092467a307ac4d00f00dbba495103",
+        "set_attributes": "54cc3d83fed34b6a349af2a34845fd0cc42e57ac",
+        "stop": "dadbda317518e3f7c48b5f6667996349de62ead0"
+      }
     }
   ]
 }

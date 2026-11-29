@@ -116,9 +116,10 @@ async def test_refused_while_the_labs_option_is_off(hass):
 
 def test_scope():
     scope = Control4GetAttributes.scope
-    assert scope.all_labs
+    assert not scope.all_labs
     assert scope.confirmable
-    assert scope.domains == {"light": Level.LABS}
+    assert scope.domains == {"light": Level.VERIFIED}
+    assert scope.capabilities == {"zigbee3_light": Level.VERIFIED, "no_stop": Level.LABS, "other": Level.LABS}
 
 
 async def test_the_read_is_logged_with_what_the_director_reported(hass, wire):

@@ -31,29 +31,30 @@ One section per adapter module, named after it.
 
 ### `inventory`
 
-Read as each Control4 entry loads (DeviceSide's setup, then each state change to loaded) and held, since
-`expand_group` and `capability` have no I/O. Changes made in Composer show after the Control4 entry reloads.
+Read as each Control4 entry loads and held, since `expand_group` and `capability` have no I/O. A light item's
+driver is its parent item, in core's item list (`runtime_data.director_all_items`).
 
-- **Groups.** A light group made with the open-source
-  [Light Group driver](https://github.com/skialpine/control4-group-lighting) (`light_group.c4z`) is a native group:
-  the light item whose parent is the driver's item, in core's item list (`runtime_data.director_all_items`). Its
-  members are the light item ids in the driver's `Lights` property (`GET /api/v1/items/<driver>/properties`). A member
-  is the HA light entity with that unique ID; one with none is left out. A group whose read fails runs as a plain
-  light, logged. Control4's own Hue driver can also stand for a Hue bridge group, but its members are on the bridge,
-  not the Director, so it is a plain light.
+- **Groups.** One properties read (`GET /api/v1/items/<driver>/properties`) per unclassed light driver file: a driver
+  with a multi-select `DEVICE_SELECTOR` property is a group driver, listing its members' item ids. A tested one's groups
+  (`light_group.c4z`, `zigbee3_light_group.c4z`) are each read; any other's membership is left unknown. A member is the
+  HA light entity with that unique ID; one with none is left out. A group whose read fails runs as a plain light,
+  logged. Control4's Hue driver can stand for a Hue bridge group, whose members are on the bridge, so it is a plain
+  light.
 - **No stop.** Every item's `Navigator Dynamic Capabilities` in one request
   (`GET /api/v1/items/variables?varnames=…`): the items whose `supports_brightness_stop` is false. A failed read
   leaves them in the default class, logged.
 
 ### `classes`
 
-The class keys on what the light's driver says it can do (`classes.py`):
+The class keys on what the light's driver says it can do, then on the driver (`classes.py`):
 
 - `no_stop`: capabilities say `supports_brightness_stop: false`. No known method for `stop`, `raise_brightness` or
   `lower_brightness`: the driver ignores `SET_BRIGHTNESS_STOP` and its Director shows a ramp's end at once (Tested
   behavior), so a stop can't be sent or confirmed, and a move couldn't be halted (every move needs a stop at least as
   strong). Chowmain's Link Client also jumps to `RAMP_TO_LEVEL`'s level, ignoring its time.
-- `other`, the default: every other light, the "Zigbee 3 Light" bulb and Light Group driver included.
+- `zigbee3_light`: the driver is `zigbee3_light.c4z`. The Director doesn't name the bulb. The driver updates itself
+  by default.
+- `other`, the default: every other light.
 
 A light group is classed by its members, so one with a `no_stop` member falls back to its members on a move or a
 stop: the rest run, and that one is refused. Before its entry's inventory has loaded, a light is `other`, Unplaced.
@@ -129,11 +130,11 @@ Director's word, not yet proven to be the bulb's.
 
 ## Tested behavior
 
-Measured by one contributor on a CORE 5 controller (OS 4.3.0) with a light group (the "Light Group" driver) of three
-Hue White Ambiance 5/6" downlights (`LTD010`, firmware 1.163.5) joined over Zigbee (the "Zigbee 3 Light" driver),
-Home Assistant 2026.11.1 and pyControl4 2.0.2. Undated entries are from 2026-11-10, by hand: commands sent to the
-group through the Director, with reads of its variables between them. Entries dated 2026-11-13 are on the same
-hardware and versions, sent and timed in-process by a probe in Home Assistant. No test rig has run.
+Measured by one contributor on a CORE 5 controller (OS 4.3.0) with a light group (the "Light Group" driver) of three Hue
+White Ambiance 5/6" downlights (`LTD010`, firmware 1.163.5) joined over Zigbee with no Hue bridge (`zigbee3_light.c4z`),
+Home Assistant 2026.11.1 and pyControl4 2.0.2. Undated entries are from 2026-11-10, by hand: commands sent to the group
+through the Director, with reads of its variables between them. Entries dated 2026-11-13 are on the same hardware and
+versions, sent and timed in-process by a probe in Home Assistant. No test rig has run.
 
 - **The level follows a ramp.** Three seconds into a 12 s `RAMP_TO_LEVEL` from 100 to 10, `Brightness Percent` read
   77.44 and `Brightness Target Rate Remaining in Milliseconds` 9000. The target read 10 throughout.

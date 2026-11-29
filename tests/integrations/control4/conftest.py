@@ -13,7 +13,7 @@ unload_mock_control4_entries = unload_mock_entries("control4")
 
 @pytest.fixture(autouse=True)
 async def labs_on(hass, setup_production):
-    """Every Control4 adapter is flagged, so the tests run with the Labs option on."""
+    """Every class but `zigbee3_light` is in Labs, so the tests run with the Labs option on."""
     allow_labs(hass)
 
 

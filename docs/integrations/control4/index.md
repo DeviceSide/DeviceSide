@@ -5,26 +5,30 @@ to every integration is in [integrations.md](../../integrations.md); which devic
 on the [device compatibility page](../../device-compatibility.md); how the calls work, and what was measured, is
 in [internals.md](internals.md).
 
-Lights on the core `control4` integration: dimmers and light groups alike. A group made with the open-source
-[Light Group driver](https://github.com/skialpine/control4-group-lighting) is a native group: it gets one command for
-all its lights. A change to its lights in Composer shows once the Control4 integration reloads. DeviceSide uses that
+Lights on the core `control4` integration, dimmers and light groups alike. A group driver's group gets one command for
+all its lights. One from the open-source [Light Group driver](https://github.com/skialpine/control4-group-lighting)
+or Finite Labs' "Zigbee 3 Light Group" driver takes its lights' classes; any other's runs only with Labs on. Changes
+made in Composer show once the Control4 integration reloads. DeviceSide uses that
 integration's own connection to the controller, so it needs no sign-in of its own. A light it can't tie to a Control4
 item is refused (`not_addressable`).
 
 ## Device classes
 
 DeviceSide sends every Control4 light the same commands, and the light's driver decides what they do, so it tells
-lights apart by their driver. A light group takes the class of its lights.
+lights apart by their driver.
+
+### Zigbee 3 Light driver
+
+A light on Finite Labs' "Zigbee 3 Light" driver. A raise or lower ramps smoothly from where the light is, and `stop`
+halts it where it is, whichever way it runs. Tried on Hue White Ambiance 5/6" Retrofit Downlights
+([`LTD010`](../../device-compatibility.md#hue-white-ambiance-56-retrofit-downlight), Philips 5996411U5) joined to
+Control4's Zigbee mesh with no Hue bridge, alone and as a light group, by one contributor
+([measurements](internals.md#tested-behavior)). Other bulbs on this driver get the same commands, untried.
 
 ### Control4 lights
 
-Every driver but those below, the "Zigbee 3 Light" bulb and Light Group driver among them. On a light of this class,
-a raise or lower ramps smoothly from where the light is, and `stop` halts it where it is, whichever way it runs. It
-was tried on a light group of three Hue White Ambiance 5/6" Retrofit Downlights
-([`LTD010`](../../device-compatibility.md#hue-white-ambiance-56-retrofit-downlight), Philips 5996411U5), and on one of
-them alone, joined to Control4 over Zigbee on its "Zigbee 3 Light" driver, on Control4 OS 4.3 by one contributor
-([measurements](internals.md#tested-behavior)). Control4 documents none of it, and no other driver has been seen to
-ramp and stop. If you try another driver, please report whether `stop` halts the ramp where it is: Integrations >
+Every other driver. No other driver has been seen to ramp and stop. If you try another driver, please report whether
+`stop` halts the ramp where it is: Integrations >
 [DeviceSide](https://my.home-assistant.io/redirect/integration/?domain=deviceside) > Configure > Report a device test
 result or bug. One report per driver.
 
