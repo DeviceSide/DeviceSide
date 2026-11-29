@@ -803,6 +803,19 @@ def test_a_new_row_citing_a_commit_off_head_s_history_fails(pr, rows):
     assert errors == [f"error: {MANUAL}: row of 2026-11-12 by b cites {side[:7]}, which is not an ancestor of HEAD"]
 
 
+def test_a_row_another_pr_landed_on_main_is_not_the_prs(pr, rows):
+    """The PR merged a main that gained a row citing a commit git lacks (a squashed PR's branch commit)."""
+    first = pr.git("rev-parse", "--abbrev-ref", "HEAD")
+    pr.git("checkout", "-q", "-b", "branch")
+    pr.commit("code.py")
+    pr.git("checkout", "-q", first)
+    pr.commit(MANUAL, manual_file(signoff("0" * 40), signoff("1" * 40, signed_by="b")))
+    main = pr.head()
+    pr.git("checkout", "-q", "branch")
+    pr.git("merge", "-q", "--no-edit", main)
+    assert rows(main) == (0, [])
+
+
 def test_an_unchanged_old_row_citing_a_missing_commit_passes(pr, rows):
     base = pr.head()
     pr.commit("code.py")

@@ -101,9 +101,10 @@ jobs:
       - name: Check the PR's sign-off rows cite commits in its history
         if: ${{ github.event_name == 'pull_request' }}
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: .venv/bin/python scripts/check_release.py --row-commits "$BASE" "$HEAD"
+        # Against the checked-out base tip, not the event's base.sha: that can predate a main the PR has merged in.
+        run: .venv/bin/python scripts/check_release.py --row-commits "origin/$BASE_REF" "$HEAD"
 
       - name: Check the living docs are pared and within budget
         run: .venv/bin/python scripts/check_docs.py

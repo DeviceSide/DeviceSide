@@ -44,9 +44,10 @@ class where that is in Labs, as its pass can never lift a flag.
 
 --row-commits BASE HEAD: each `_manual.json` row HEAD has that BASE doesn't (its exact JSON, so an edited row is new)
 must cite a `commit` git has that is an ancestor of HEAD: a commit never pushed, or amended away, can't rebuild the
-tree that ran. Squash merges drop a PR's commits from main, so CI runs it on pull requests alone, on the rows the PR
-adds or changes; a file missing at BASE has no rows there. Fails with a line per row naming its file, date, signer and
-commit.
+tree that ran. BASE is taken as its merge base with HEAD, so a main the PR merged in, or a base that has moved, blames
+the PR for none of main's rows. Squash merges drop a PR's commits from main, so CI runs it on pull requests alone,
+on the rows the PR adds or changes; a file missing at BASE has no rows there. Fails with a line per row naming its
+file, date, signer and commit.
 
 Test records are JSON, in `docs/integrations/<key>/test-records/`, each checked against docs/test-records.schema.json
 (the format's one home; docs/evidence.md, Sign-off format, describes it); a file of the wrong kind for its name, or of
@@ -408,7 +409,7 @@ def coverage_errors(coverage: dict) -> list[str]:
 class SignOff:
     kind: str  # "record" or "manual"
     source: str  # the record, or the manual row as `<file> row <n>`
-    commit: str  # the commit its run or row cites: provenance, which nothing checks
+    commit: str  # the commit its run or row cites: provenance; --row-commits checks a PR's new rows'
     signed_by: str | None = None  # a manual row's handle; a record names none
 
 
@@ -706,10 +707,12 @@ def shown(revision: str, path: str) -> str | None:
 
 def row_commit_errors(base: str, head: str) -> list[str]:
     """A line per `_manual.json` row HEAD has that BASE doesn't whose `commit` is no commit git has, or no ancestor
-    of HEAD. A git error other than "not an ancestor" fails the run."""
+    of HEAD; a row is new against the merge base of BASE and HEAD. A git error other than "not an ancestor" fails the
+    run."""
     for revision in (base, head):
         if run("rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}").returncode:
             raise SystemExit(f"{revision!r} names no commit")
+    base = git("merge-base", base, head).strip()
     found = git("ls-tree", "-r", "--name-only", head, "--", where(BUNDLES)).splitlines()
     errors = []
     for path in sorted(p for p in found if p.endswith(f"/test-records/{MANUAL}")):
