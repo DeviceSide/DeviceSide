@@ -107,7 +107,7 @@ Bulb. Model IDs: `LTD010`, `5996411U5`.
 
 | Integration | Features tested | Firmware | How |
 |---|---|---|---|
-| [Control4](#control4) | [smooth dimming](integrations/control4/test-records/_manual.json)<br>[set attributes while off](integrations/control4/test-records/_manual.json)<br>[get attributes](integrations/control4/test-records/_manual.json)<br>[stop](integrations/control4/test-records/_manual.json) | | by hand |
+| [Control4](#control4) | [smooth dimming](integrations/control4/test-records/_manual.json)<br>[set attributes while off](integrations/control4/test-records/_manual.json)<br>[get attributes](integrations/control4/test-records/_manual.json)<br>[stop](integrations/control4/test-records/_manual.json) | `1.163.5` | by hand |
 
 ### Shelly 1 Mini Gen3
 
@@ -235,8 +235,9 @@ Fields proven less than their feature:
 
 | Class | smooth dimming | set attributes while off | set scene while off | get attributes | stop |
 |---|---|---|---|---|---|
+| [native groups](#native-groups) | 🟢 [by hand](integrations/control4/test-records/_manual.json) | 🟢 [by hand](integrations/control4/test-records/_manual.json) | 🟢 [by hand](integrations/control4/test-records/_manual.json) | 🟢 [by hand](integrations/control4/test-records/_manual.json) | 🟢 [by hand](integrations/control4/test-records/_manual.json) |
 | [lights](integrations/control4/index.md#control4-lights) | ⚪ [why](integrations/control4/index.md#control4-lights) | ⚪ [why](integrations/control4/index.md#control4-lights) | ⚪ [why](integrations/control4/index.md#control4-lights) | ⚪ [why](integrations/control4/index.md#control4-lights) | ⚪ [why](integrations/control4/index.md#control4-lights) |
-| [lights on the "Zigbee 3 Light" driver](integrations/control4/index.md#zigbee-3-light-driver) | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
+| [lights on the "Zigbee 3 Light" driver](integrations/control4/index.md#zigbee-3-light-driver) ([Hue White Ambiance 5/6" Retrofit Downlight](#hue-white-ambiance-56-retrofit-downlight)) | 🟢 [by hand](integrations/control4/test-records/_manual.json) | 🟢 [by hand](integrations/control4/test-records/_manual.json) | 🟢 [by hand](integrations/control4/test-records/_manual.json) | 🟢 [by hand](integrations/control4/test-records/_manual.json) | 🟢 [by hand](integrations/control4/test-records/_manual.json) |
 | [lights whose driver can't stop a ramp](integrations/control4/index.md#lights-whose-driver-cant-stop-a-ramp) | 🔴 [why](#lights-whose-driver-cant-stop-a-ramp) | ⚪ [why](integrations/control4/index.md#lights-whose-driver-cant-stop-a-ramp) | ⚪ [why](integrations/control4/index.md#lights-whose-driver-cant-stop-a-ramp) | ⚪ [why](integrations/control4/index.md#lights-whose-driver-cant-stop-a-ramp) | 🔴 [why](#lights-whose-driver-cant-stop-a-ramp-1) |
 
 ## Not supported

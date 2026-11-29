@@ -139,6 +139,8 @@ the automation editor. Because features run on the device, timers still work if 
 
 **[Control4](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md)**
 
+- [native groups](https://github.com/DeviceSide/DeviceSide/blob/main/docs/device-compatibility.md#native-groups): 🟢
+  smooth brightness changes, set attributes while off, set scene while off, get attributes
 - [lights on the "Zigbee 3 Light" driver](https://github.com/DeviceSide/DeviceSide/blob/main/docs/integrations/control4/index.md#zigbee-3-light-driver):
   🟢 smooth brightness changes, set attributes while off, set scene while off, get attributes
 - ⚪ Labs:
