@@ -5,7 +5,8 @@
 
 Paste the printed row into `signoffs` in docs/integrations/<integration>/test-records/_manual.json (format 3). Its
 `calls` binds each action to the blob of that revision's transcript,
-tests/integrations/<integration>/calls/<action>.json: sign off the commit you tested, with the transcripts it holds.
+tests/integrations/<integration>/calls/<action>.json: sign off the commit you tested, pushed in the PR, with the
+transcripts it holds.
 For users' working reports, give their issues (`--reports`) and the release they ran (`--at`), whose commit and
 transcripts the row then names.
 
