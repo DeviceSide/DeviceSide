@@ -65,9 +65,10 @@ jobs:
       deprecations: ${{ steps.deprecations.outputs.reports }}
 
     steps:
-      # A shallow checkout: no test or check here reads the repo's history (the git tests build their own repos).
+      # Full history: the sign-off row check reads it (the tests build their own git repos).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -95,6 +96,15 @@ jobs:
 
       - name: Check coverage
         run: .venv/bin/python scripts/check_release.py --coverage coverage.json
+
+      # A sign-off row a PR adds or changes cites a commit in the PR's history: a squash merge drops it from main.
+      - name: Check the PR's sign-off rows cite commits in its history
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        # Against the checked-out base tip, not the event's base.sha: that can predate a main the PR has merged in.
+        run: .venv/bin/python scripts/check_release.py --row-commits "origin/$BASE_REF" "$HEAD"
 
       - name: Check the living docs are pared and within budget
         run: .venv/bin/python scripts/check_docs.py

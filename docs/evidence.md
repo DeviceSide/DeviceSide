@@ -272,7 +272,8 @@ each format credits. The rules it serves:
 - **`_manual.json`**: a maintainer's hand tests, a row each, added in a PR: each device a model ID with the class it
   reached and its firmware where known, and the actions that passed on all of them, each with its transcript's blob.
   `signed_by` is the maintainer who vouches for it. `scripts/signoff.py` prints the row from HEAD's transcripts, so run
-  it at the commit you tested; `commit` records that, unchecked. A row may rest on users' working reports (`reports`,
+  it at the commit you tested; `commit` records that, and a row a PR adds must cite a commit in that PR's history
+  (pushed, not amended away), which CI checks. A row may rest on users' working reports (`reports`,
   issues in this repo), its `commit` and `calls` then the release they ran (`signoff.py --at <tag>`). A format 2 row
   signs nothing off.
 - **Model IDs come from the device:** its label, the vendor's app or HA's device page, never a household's device name

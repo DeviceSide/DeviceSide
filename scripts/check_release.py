@@ -21,7 +21,8 @@ transcript. Each changed action needs a sign-off of its own: its rig records (`<
 `<action>-<option>.json` there is) all format 3, passing (with a test passing that has no
 `via`, so its own action served it) and standing, or a format 3 `_manual.json` row whose `calls`
 names the action and stands, by a maintainer of the integration or a repo maintainer (`REPO_MAINTAINERS`). A row's and a
-record's `commit` is provenance: nothing here checks it. A format 1 (converted from markdown) or format 2 (bound to the
+record's `commit` is provenance: --signoffs doesn't check it (--row-commits checks a row a PR adds; a record's is
+unchecked). A format 1 (converted from markdown) or format 2 (bound to the
 package, not the calls) record, and a format 2 row (`passed`), sign off nothing. Without a sign-off, a 🔧 Untested fix
 caveat on the action's adapter stands in, and an all-Labs action needs neither (`runs_only_in_labs`; printed "in Labs:
 no sign-off needed"). A suite that is no action's (`config_entry.json`) is outside the gate. Prints a line per changed
@@ -41,6 +42,13 @@ naming the action (format 3: in `calls`; format 2: in `passed`) one of whose dev
 warning (`default_class_credits`) for each model a passing record or manual row credits in the integration's default
 class where that is in Labs, as its pass can never lift a flag.
 
+--row-commits BASE HEAD: each `_manual.json` row HEAD has that BASE doesn't (its exact JSON, so an edited row is new)
+must cite a `commit` git has that is an ancestor of HEAD: a commit never pushed, or amended away, can't rebuild the
+tree that ran. BASE is taken as its merge base with HEAD, so a main the PR merged in, or a base that has moved, blames
+the PR for none of main's rows. Squash merges drop a PR's commits from main, so CI runs it on pull requests alone,
+on the rows the PR adds or changes; a file missing at BASE has no rows there. Fails with a line per row naming its
+file, date, signer and commit.
+
 Test records are JSON, in `docs/integrations/<key>/test-records/`, each checked against docs/test-records.schema.json
 (the format's one home; docs/evidence.md, Sign-off format, describes it); a file of the wrong kind for its name, or of
 another integration than its folder's, is an error. A rig record per suite (`<action>.json`, `<action>-<option>.json`,
@@ -58,7 +66,7 @@ record).
 Exits 1 on an integration that failed to import, whatever the options, and on any failure of the checks asked for. A
 git error fails the run rather than pass a gate unseen.
 
-Usage: scripts/check_release.py [--coverage coverage.json] [--signoffs [--json | --reruns]]
+Usage: scripts/check_release.py [--coverage coverage.json] [--signoffs [--json | --reruns]] [--row-commits BASE HEAD]
 """
 
 import argparse
@@ -401,7 +409,7 @@ def coverage_errors(coverage: dict) -> list[str]:
 class SignOff:
     kind: str  # "record" or "manual"
     source: str  # the record, or the manual row as `<file> row <n>`
-    commit: str  # the commit its run or row cites: provenance, which nothing checks
+    commit: str  # the commit its run or row cites: provenance; --row-commits checks a PR's new rows'
     signed_by: str | None = None  # a manual row's handle; a record names none
 
 
@@ -687,11 +695,57 @@ def unsigned(found: Sequence[Gate]) -> dict[str, list[str]]:
     return {integration: sorted(suites) for integration, suites in reruns.items()}
 
 
+def shown(revision: str, path: str) -> str | None:
+    """The file's text at the revision; None when the revision has no such file. Any other git error fails the run."""
+    listed_ = run("ls-tree", "--name-only", revision, "--", path)
+    if listed_.returncode:
+        raise SystemExit(f"git ls-tree {revision} {path}: {listed_.stderr.strip()}")
+    if not listed_.stdout.strip():
+        return None
+    return git("show", f"{revision}:{path}")
+
+
+def row_commit_errors(base: str, head: str) -> list[str]:
+    """A line per `_manual.json` row HEAD has that BASE doesn't whose `commit` is no commit git has, or no ancestor
+    of HEAD; a row is new against the merge base of BASE and HEAD. A git error other than "not an ancestor" fails the
+    run."""
+    for revision in (base, head):
+        if run("rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}").returncode:
+            raise SystemExit(f"{revision!r} names no commit")
+    base = git("merge-base", base, head).strip()
+    found = git("ls-tree", "-r", "--name-only", head, "--", where(BUNDLES)).splitlines()
+    errors = []
+    for path in sorted(p for p in found if p.endswith(f"/test-records/{MANUAL}")):
+        now = json.loads(shown(head, path) or "{}").get("signoffs", [])
+        before = json.loads(shown(base, path) or "{}").get("signoffs", [])
+        for row in (row for row in now if row not in before):
+            commit = row["commit"]
+            head_of = f"{path}: row of {row['date']} by {row['signed_by']} cites {commit}"
+            resolved = run("rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}")
+            if resolved.returncode == 1:
+                errors.append(f"{head_of}, a commit git doesn't have (push it in the PR)")
+                continue
+            if resolved.returncode:
+                raise SystemExit(f"git rev-parse {commit}: {resolved.stderr.strip()}")
+            ancestor = run("merge-base", "--is-ancestor", resolved.stdout.strip(), head)
+            if ancestor.returncode == 1:
+                errors.append(f"{head_of}, which is not an ancestor of {head}")
+            elif ancestor.returncode:
+                raise SystemExit(f"git merge-base {commit} {head}: {ancestor.stderr.strip()}")
+    return errors
+
+
 def main(argv: list[str] | None = None, registry: AdapterRegistry | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--coverage", type=Path, help="coverage.json from pytest --cov-report=json")
     parser.add_argument(
         "--signoffs", action="store_true", help="fail on an action changed since the last release with no sign-off"
+    )
+    parser.add_argument(
+        "--row-commits",
+        nargs=2,
+        metavar=("BASE", "HEAD"),
+        help="fail on a _manual.json row HEAD adds or changes since BASE whose commit isn't an ancestor of HEAD",
     )
     printed = parser.add_mutually_exclusive_group()
     printed.add_argument("--json", action="store_true", help="with --signoffs: list the integrations without one")
@@ -709,6 +763,8 @@ def main(argv: list[str] | None = None, registry: AdapterRegistry | None = None)
     ]
     if args.coverage:
         errors += coverage_errors(json.loads(args.coverage.read_text()))
+    if args.row_commits:
+        errors += row_commit_errors(*args.row_commits)
     if args.signoffs:
         base, found, manual_errors = gates(registry)
         errors += manual_errors

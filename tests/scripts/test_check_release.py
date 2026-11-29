@@ -756,6 +756,84 @@ def test_a_rows_commit_is_provenance_and_unchecked(released, gate):
     assert gate()[0] == 0
 
 
+# --row-commits: a row a PR adds or changes cites a commit in its history.
+
+
+@pytest.fixture
+def pr(fake_repo):
+    """The repository, its head holding an old row that cites a commit git lacks (as Control4's on main); a test takes
+    its base from `head()` and runs `rows(base)`."""
+    fake_repo.commit(MANUAL, manual_file(signoff("0" * 40)))
+    return fake_repo
+
+
+@pytest.fixture
+def rows(fake_repo, capsys):
+    def run(base: str):
+        code = cr.main(["--row-commits", base, "HEAD"], registry())
+        return code, capsys.readouterr().err.splitlines()
+
+    return run
+
+
+def test_a_new_row_citing_an_ancestor_of_head_passes(pr, rows):
+    base = pr.head()
+    cited = pr.commit("code.py")
+    pr.commit(MANUAL, manual_file(signoff("0" * 40), signoff(cited, signed_by="b")))
+    assert rows(base) == (0, [])
+
+
+def test_a_new_row_citing_a_commit_git_lacks_fails(pr, rows):
+    base = pr.head()
+    pr.commit(MANUAL, manual_file(signoff("0" * 40), signoff("1" * 40, signed_by="b")))
+    assert rows(base) == (
+        1,
+        [f"error: {MANUAL}: row of 2026-11-12 by b cites {'1' * 7}, a commit git doesn't have (push it in the PR)"],
+    )
+
+
+def test_a_new_row_citing_a_commit_off_head_s_history_fails(pr, rows):
+    base = pr.head()
+    pr.git("checkout", "-q", "-b", "side")
+    side = pr.commit("side.py")
+    pr.git("checkout", "-q", "-")
+    pr.commit(MANUAL, manual_file(signoff("0" * 40), signoff(side, signed_by="b")))
+    code, errors = rows(base)
+    assert code == 1
+    assert errors == [f"error: {MANUAL}: row of 2026-11-12 by b cites {side[:7]}, which is not an ancestor of HEAD"]
+
+
+def test_a_row_another_pr_landed_on_main_is_not_the_prs(pr, rows):
+    """The PR merged a main that gained a row citing a commit git lacks (a squashed PR's branch commit)."""
+    first = pr.git("rev-parse", "--abbrev-ref", "HEAD")
+    pr.git("checkout", "-q", "-b", "branch")
+    pr.commit("code.py")
+    pr.git("checkout", "-q", first)
+    pr.commit(MANUAL, manual_file(signoff("0" * 40), signoff("1" * 40, signed_by="b")))
+    main = pr.head()
+    pr.git("checkout", "-q", "branch")
+    pr.git("merge", "-q", "--no-edit", main)
+    assert rows(main) == (0, [])
+
+
+def test_an_unchanged_old_row_citing_a_missing_commit_passes(pr, rows):
+    base = pr.head()
+    pr.commit("code.py")
+    assert rows(base) == (0, [])
+
+
+def test_an_edited_old_row_is_checked(pr, rows):
+    base = pr.head()
+    pr.commit(MANUAL, manual_file(signoff("0" * 40, signed_by="b")))
+    assert rows(base)[0] == 1
+
+
+def test_a_manual_file_missing_at_base_has_no_rows_there(fake_repo, rows):
+    base = fake_repo.commit("code.py")
+    fake_repo.commit(MANUAL, manual_file(signoff("2" * 40)))
+    assert rows(base)[0] == 1
+
+
 @pytest.mark.parametrize("signer", [cr.REPO_MAINTAINERS[0], cr.REPO_MAINTAINERS[0].upper(), "A"])
 def test_a_repo_maintainer_may_sign_off_and_handles_ignore_case(released, gate, signer):
     pin(released, "stop", "b")
