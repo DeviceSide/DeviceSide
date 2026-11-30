@@ -216,16 +216,20 @@ TC-CC-8.1 check that the value holds after the stop (research, Q1–Q2). The two
 stop doesn't overshoot by a read's round trip, and the stop drops the light's hue cycle. They hold the light's lock
 (`fade`).
 
-Then the read-back, which also decides what the stop did. A light that reads off on the first read is `unchanged`
-(`off`) and read no more: without ExecuteIfOff the server drops a Stop to an off light, and nothing fades on one. Its
-soft-off restore, if one is pending (a soft off that finished before the stop), still runs. A light that reads on has
-its restore cancelled, so a halted soft off stays on at the halt level, as on ZHA. The reads are OnOff and CurrentLevel,
-plus CurrentSaturation and CurrentHue on a light with HS, read live (the attributes of a pass together) twice,
-`READ_GAP_S` (0.2 s) apart, each pass in a slot of its own so the gap holds none. Equal reads are `confirmed`; unequal
-ones `sent` (`still_fading`), with both reads logged at DEBUG; a light that reads off on the second is `unchanged`
-(`off`); a read that raises is `sent` (`readback_failed`). The reference
-server steps CurrentLevel every T/|Δ| (research, Q2), so a fade slower than a step per 0.2 s, such as a long hue cycle,
-can read equal while it still moves. Dropping the reads per class: `docs/deferred.md`.
+Then one read, which also decides what the stop did: OnOff, plus Level Control RemainingTime (0x0001) and Color
+Control RemainingTime (0x0002) when the node's attribute cache holds each, read live together in a slot. Level Control's
+is mandatory with the LT feature and Color Control's optional
+([LevelControl.xml](https://github.com/project-chip/connectedhomeip/blob/0233fac8c37223e88d915addce8e8e034bb8a513/data_model/1.0/clusters/LevelControl.xml#L100-L105),
+[ColorControl.xml](https://github.com/project-chip/connectedhomeip/blob/0233fac8c37223e88d915addce8e8e034bb8a513/data_model/1.0/clusters/ColorControl.xml#L116-L118)).
+The reference server's Stop and StopMoveStep set RemainingTime 0 (research, Q2), and a Move, such as a hue cycle, runs
+with it non-zero until stopped.
+
+A light that reads off is `unchanged` (`off`): without ExecuteIfOff the server drops a Stop to an off light, and nothing
+fades on one. Its soft-off restore, if one is pending (a soft off that finished before the stop), still runs. A light
+that reads on has its restore cancelled, so a halted soft off stays on at the halt level, as on ZHA. Then a
+RemainingTime read above 0 is `sent` (`still_fading`), with the read logged at DEBUG; every one held reading 0 is
+`confirmed`; a light that holds none, or reads none as an integer, is `sent` (`halt_not_reported`); a read that raises
+is `sent` (`readback_failed`). Dropping the read per class: `docs/deferred.md`.
 
 ## Tested behavior
 
