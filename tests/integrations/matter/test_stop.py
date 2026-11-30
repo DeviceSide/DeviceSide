@@ -1,14 +1,12 @@
-"""Matter stop: Level Stop and StopMoveStep to each lit light, the soft-off restore and hue cycle it ends, and the two
-reads that say where the light halted."""
+"""Matter stop: Level Stop and StopMoveStep to each lit light, the soft-off restore and hue cycle it ends, and the one
+read of RemainingTime that says whether the light halted."""
 
-import asyncio
 from dataclasses import asdict
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.deviceside.core.scope import Level
-from custom_components.deviceside.integrations.matter import stop as adapter
 from custom_components.deviceside.integrations.matter.fade import hue_moves, soft_off_restores
 from custom_components.deviceside.integrations.matter.stop import MatterStop
 
@@ -29,18 +27,17 @@ def labs_on(hass, setup_production):
     allow_labs(hass)
 
 
-@pytest.fixture(autouse=True)
-def no_read_gap(monkeypatch):
-    """The gap between the two reads, off so tests don't sleep; the test of it sets its own."""
-    monkeypatch.setattr(adapter, "READ_GAP_S", 0.0)
-
-
-def light(hass, on=True, features=HS, **node):
+def light(hass, on=True, features=HS, remaining=True, **node):
     """A Matter light on endpoint 1 at CurrentLevel 127, registered as light.bulb; `features` is its Color Control
-    FeatureMap, None for a light with no Color Control server."""
+    FeatureMap, None for a light with no Color Control server; `remaining` puts both RemainingTime attributes (Level
+    1/8/1, Color 1/768/2) in its cache, at 0; "level" puts only the Level one."""
     attributes = {"1/6/0": on, "1/8/0": 127}
+    if remaining:
+        attributes["1/8/1"] = 0
     if features is not None:
         attributes |= {"1/768/65532": features, "1/768/1": 127, "1/768/0": 10}
+        if remaining and remaining != "level":
+            attributes["1/768/2"] = 0
     entry, send_cmd, read_attr, node_state = light_device(hass, attributes, **node)
     add_matter_entity(hass, entry, "light.bulb", state="on" if on else "off")
     return send_cmd, read_attr, node_state
@@ -54,44 +51,84 @@ def reads(read_attr) -> list[str]:
     return [args.kwargs["attribute_path"] for args in read_attr.await_args_list]
 
 
-async def test_a_lit_light_with_no_color_server_gets_level_stop_alone(hass):
+async def test_a_lit_light_with_no_color_server_gets_level_stop_and_reads_only_level_remaining_time(hass):
     send_cmd, read_attr, _ = light(hass, features=None)
 
     assert await call(hass, "stop", BULB) == {"light.bulb": CONFIRMED}
 
     assert commands(send_cmd) == [LEVEL_STOP]
-    # Two reads of OnOff and CurrentLevel, after the stop.
-    assert reads(read_attr) == ["1/6/0", "1/8/0", "1/6/0", "1/8/0"]
-    kwargs = send_cmd.call_args.kwargs
-    assert kwargs["endpoint_id"] == 1
+    assert reads(read_attr) == ["1/6/0", "1/8/1"]
+    assert send_cmd.call_args.kwargs["endpoint_id"] == 1
 
 
-async def test_a_light_with_a_color_server_also_gets_stop_move_step_and_reads_saturation_and_hue(hass):
+async def test_a_light_with_a_color_server_also_gets_stop_move_step_and_reads_both_remaining_times(hass):
     send_cmd, read_attr, _ = light(hass)
 
     assert await call(hass, "stop", BULB) == {"light.bulb": CONFIRMED}
 
     assert commands(send_cmd) == [LEVEL_STOP, COLOR_STOP]
-    assert reads(read_attr)[:4] == ["1/6/0", "1/8/0", "1/768/1", "1/768/0"]
+    assert reads(read_attr) == ["1/6/0", "1/8/1", "1/768/2"]
 
 
-async def test_a_light_without_the_hs_feature_gets_stop_move_step_but_reads_the_level_alone(hass):
-    send_cmd, read_attr, _ = light(hass, features=XY)
+async def test_a_color_light_that_holds_no_color_remaining_time_reads_only_level(hass):
+    _, read_attr, _ = light(hass, features=XY, remaining="level")
 
     assert await call(hass, "stop", BULB) == {"light.bulb": CONFIRMED}
 
-    assert commands(send_cmd) == [LEVEL_STOP, COLOR_STOP]
-    assert set(reads(read_attr)) == {"1/6/0", "1/8/0"}
+    assert reads(read_attr) == ["1/6/0", "1/8/1"]
 
 
-async def test_an_off_light_is_unchanged_with_off_and_read_in_one_pass(hass):
-    send_cmd, read_attr, _ = light(hass, on=False)
+async def test_a_light_that_reads_level_remaining_time_above_zero_is_still_fading(hass):
+    _, _, node = light(hass)
+    node.attributes["1/8/1"] = 12
+
+    response = await call(hass, "stop", BULB)
+
+    assert response == {"light.bulb": result("matter", "sent", capability="other", detail="still_fading")}
+
+
+async def test_a_light_that_reads_color_remaining_time_above_zero_is_still_fading(hass):
+    _, _, node = light(hass)
+    node.attributes["1/768/2"] = 1  # level halted, a hue cycle runs on
+
+    response = await call(hass, "stop", BULB)
+
+    assert response == {"light.bulb": result("matter", "sent", capability="other", detail="still_fading")}
+
+
+async def test_a_light_that_holds_no_remaining_time_is_sent_with_halt_not_reported(hass):
+    _, read_attr, _ = light(hass, remaining=False)
+
+    response = await call(hass, "stop", BULB)
+
+    assert response == {"light.bulb": result("matter", "sent", capability="other", detail="halt_not_reported")}
+    assert reads(read_attr) == ["1/6/0"]
+
+
+async def test_a_light_whose_remaining_time_reads_null_is_sent_with_halt_not_reported(hass):
+    _, _, node = light(hass)
+    node.attributes["1/8/1"] = None
+
+    response = await call(hass, "stop", BULB)
+
+    assert response == {"light.bulb": result("matter", "sent", capability="other", detail="halt_not_reported")}
+
+
+async def test_an_off_light_is_unchanged_with_off_and_its_restore_is_not_cancelled(hass):
+    send_cmd, read_attr, node = light(hass)
+    start = wall_clock_now()
+    await call(hass, "lower_brightness", BULB)
+    node.attributes["1/6/0"] = False  # the fade reached 0: the light is off, its restore pending
+    assert soft_off_restores(hass) != {}
 
     response = await call(hass, "stop", BULB)
 
     assert response == {"light.bulb": result("matter", "unchanged", capability="other", detail="off")}
-    assert commands(send_cmd) == [LEVEL_STOP, COLOR_STOP]
-    assert reads(read_attr) == ["1/6/0", "1/8/0", "1/768/1", "1/768/0"]
+    assert soft_off_restores(hass) != {}
+    assert [command["command"] for command in commands(send_cmd)][-2:] == [LEVEL_STOP["command"], COLOR_STOP["command"]]
+    assert reads(read_attr)[-3:] == ["1/6/0", "1/8/1", "1/768/2"]
+    await advance(hass, start, 3.6)
+    assert soft_off_restores(hass) == {}
 
 
 async def test_the_stop_goes_out_before_the_onoff_read(hass):
@@ -141,34 +178,12 @@ async def test_a_light_that_reads_off_after_the_stop_is_unchanged_with_off(hass)
     assert response == {"light.bulb": result("matter", "unchanged", capability="other", detail="off")}
 
 
-@pytest.mark.parametrize(
-    ("path", "moves"),
-    [("1/8/0", "level"), ("1/768/0", "hue"), ("1/768/1", "saturation")],
-)
-async def test_a_light_whose_reads_differ_is_sent_with_still_fading(hass, path, moves):
-    _, read_attr, node = light(hass)
-    read = read_attr.side_effect
-    seen = []
-
-    def keeps_moving(node_id, attribute_path):
-        if attribute_path == path:
-            seen.append(attribute_path)
-            node.attributes[path] = 100 + len(seen)
-        return read(node_id, attribute_path)
-
-    read_attr.side_effect = keeps_moving
-
-    response = await call(hass, "stop", BULB)
-
-    assert response == {"light.bulb": result("matter", "sent", capability="other", detail="still_fading")}
-
-
 async def test_a_failed_read_after_the_stop_is_sent_with_readback_failed(hass):
     send_cmd, read_attr, node = light(hass)
     read = read_attr.side_effect
 
     def fails_after_the_stop(node_id, attribute_path):
-        if send_cmd.await_count and attribute_path == "1/8/0":
+        if send_cmd.await_count and attribute_path == "1/8/1":
             raise ConnectionError("lost connection")
         return read(node_id, attribute_path)
 
@@ -178,24 +193,6 @@ async def test_a_failed_read_after_the_stop_is_sent_with_readback_failed(hass):
 
     assert response == {"light.bulb": result("matter", "sent", capability="other", detail="readback_failed")}
     assert commands(send_cmd) == [LEVEL_STOP, COLOR_STOP]
-
-
-async def test_the_two_reads_are_one_gap_apart_outside_every_slot(hass, monkeypatch):
-    monkeypatch.setattr(adapter, "READ_GAP_S", 0.0123)
-    light(hass)
-    waits = []
-    real_sleep = asyncio.sleep
-
-    async def sleep(delay, *args, **kwargs):
-        if delay == 0.0123:
-            waits.append(delay)
-        return await real_sleep(delay, *args, **kwargs)
-
-    monkeypatch.setattr(asyncio, "sleep", sleep)
-
-    await call(hass, "stop", BULB)
-
-    assert waits == [0.0123]
 
 
 async def test_a_failed_stop_rejects_the_light(hass):

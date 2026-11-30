@@ -12,12 +12,16 @@ ON_TIME = 0x4001
 LEVEL_CLUSTER = 0x0008
 CURRENT_LEVEL = 0x0000
 ON_LEVEL = 0x0011
+# RemainingTime: tenths of a second left in the cluster's running move, 0 once it stops (Matter Level Control: mandatory
+# with the LT feature; Color Control: optional).
+LEVEL_REMAINING_TIME = 0x0001
 COLOR_CLUSTER = 0x0300
 CURRENT_HUE = 0x0000
 CURRENT_SATURATION = 0x0001
 CURRENT_X = 0x0003
 CURRENT_Y = 0x0004
 COLOR_TEMPERATURE = 0x0007  # ColorTemperatureMireds
+COLOR_REMAINING_TIME = 0x0002
 
 # Color Control's MoveMode (ZCL) and MoveModeEnum (Matter), one encoding: Up 1, Down 3 (0 is Stop, 2 reserved).
 MOVE_UP = 0x01

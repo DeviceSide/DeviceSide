@@ -124,13 +124,13 @@ on a multi-gang Tuya one.
 ## Matter set_attributes and stop without the read-back
 
 Matter's `set_attributes` reads back every attribute it set, 0.6 s after the last command, and its `stop` reads each
-light twice ([set_attributes](integrations/matter/internals.md#set_attributes),
-[stop](integrations/matter/internals.md#stop)). A class that leaves Labs on a pass could drop them, saving the waits and
+light's RemainingTime once ([set_attributes](integrations/matter/internals.md#set_attributes),
+[stop](integrations/matter/internals.md#stop)). A class that leaves Labs on a pass could drop them, saving the wait and
 the reads, and report `sent` as ZHA does.
 
 **Why not now:** every Matter class is in Labs, admitted by research. A light answers SUCCESS to a `set_attributes`
-command it didn't carry out (one the override fails to unblock does), and `stop`'s reads are what tell a halted light
-from one still moving, so the reads are the only signal a device report has.
+command it didn't carry out (one the override fails to unblock does), and `stop`'s read of RemainingTime is what tells
+a halted light from one still moving, so it is the only signal a device report has.
 
 **Revisit when:**
 - a Matter class's `set_attributes` or `stop` leaves Labs on a pass.

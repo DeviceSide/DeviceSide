@@ -13,8 +13,10 @@ from ...core.errors import Reason
 from ...core.models import Target
 from ...core.zcl import (
     COLOR_CLUSTER,
+    COLOR_REMAINING_TIME,
     CURRENT_LEVEL,
     LEVEL_CLUSTER,
+    LEVEL_REMAINING_TIME,
     ON_LEVEL,
     ON_OFF,
     ON_OFF_CLUSTER,
@@ -191,6 +193,14 @@ def color_path(endpoint_id: int, attr_id: int) -> str:
     """Attribute path for a Color Control attribute: CURRENT_HUE, CURRENT_SATURATION, CURRENT_X, CURRENT_Y,
     COLOR_TEMPERATURE, or the FeatureMap."""
     return _attr_path(endpoint_id, COLOR_CLUSTER, attr_id)
+
+
+def level_remaining_time_path(endpoint_id: int) -> str:
+    return level_path(endpoint_id, LEVEL_REMAINING_TIME)
+
+
+def color_remaining_time_path(endpoint_id: int) -> str:
+    return color_path(endpoint_id, COLOR_REMAINING_TIME)
 
 
 def color_feature_map_path(endpoint_id: int) -> str:

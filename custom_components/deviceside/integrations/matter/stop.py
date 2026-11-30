@@ -1,5 +1,5 @@
-"""Matter stop: Level Stop and StopMoveStep to each light, then two reads of where it halted, 0.2 s apart (plan
-Decisions 8 and 10; docs/integrations/matter/research/2026-11-24-level-color.md)."""
+"""Matter stop: Level Stop and StopMoveStep to each light, then one read of its RemainingTime, which says whether
+anything still moves (docs/integrations/matter/internals.md, stop)."""
 
 import asyncio
 import logging
@@ -11,10 +11,9 @@ from homeassistant.core import HomeAssistant
 
 from .addressing import (
     NO_OVERRIDE,
-    color_features,
-    color_path,
+    color_remaining_time_path,
     has_color,
-    level_path,
+    level_remaining_time_path,
     light_reason,
     make_command,
     matter_client,
@@ -29,19 +28,13 @@ from ...core.adapter import Adapter
 from ...core.models import EntityResult, Request, Status, Target
 from ...core.readback import read_back
 from ...core.scope import AdapterScope, labs
-from ...core.zcl import CURRENT_HUE, CURRENT_LEVEL, CURRENT_SATURATION, HUE_SATURATION
 
 _LOGGER = logging.getLogger(__name__)
-
-# Two reads this far apart say whether the light still moves: a light that kept fading reads differently, one that
-# halted reads the same. A fade slower than a step per 0.2 s (a long hue cycle) can read the same and is confirmed
-# while still moving (internals.md, stop). 0.2 s is two of a transition's 0.1 s units (core/zcl.py).
-READ_GAP_S = 0.2
 
 
 @dataclass(frozen=True, slots=True)
 class _Halted:
-    """What a halted light's two reads need: where to read, and which attributes say it still moves."""
+    """What a halted light's read needs: where to read, and the RemainingTime paths its node holds."""
 
     client: object
     node_id: int
@@ -56,12 +49,12 @@ class MatterStop(Adapter[Request]):
     The two sends go out together, first, so a stop doesn't overshoot by a read's round trip, and end the light's hue
     cycle. They hold the light's lock (fade.light_lock) so they can't slip between a move's read and its send.
 
-    The read-back reads OnOff, CurrentLevel, and CurrentSaturation and CurrentHue on a light with the HS feature,
-    together, twice READ_GAP_S apart, outside every slot but the reads'. A light that reads off on the first is
-    UNCHANGED with off, its pending soft-off restore, if any, still running (a soft off that finished before the stop).
-    One that reads on has the restore cancelled, so a halted soft off stays on at the halt level. Equal reads are
-    CONFIRMED; unequal ones are SENT with still_fading, as the light kept moving; a light that reads off on the second
-    is UNCHANGED with off; a read that failed is SENT with readback_failed.
+    The read-back is one read, in a slot, of OnOff and the RemainingTime of Level Control and of Color Control, each
+    when the node's attribute cache holds it. A light that reads off is UNCHANGED with off, its pending soft-off
+    restore, if any, still running (a soft off that finished before the stop). One that reads on has the restore
+    cancelled, so a halted soft off stays on at the halt level. Then a RemainingTime read above 0 is SENT with
+    still_fading; every one held reading 0 is CONFIRMED; a light with none held, or none read as an int, is SENT with
+    halt_not_reported; a read that failed is SENT with readback_failed.
     """
 
     action: ClassVar[str] = "stop"
@@ -82,11 +75,12 @@ class MatterStop(Adapter[Request]):
             client = matter_client(hass, target.entry.config_entry_id)  # supports() refused the targets without one
             node = node_for(hass, target)
             sends = [self._send(client, target, node_id, ep_id, "LevelControl", "Stop")]
-            paths = [level_path(ep_id, CURRENT_LEVEL)]
+            cached = node.node_data.attributes
+            paths = [level_remaining_time_path(ep_id)]
             if has_color(node, ep_id):
                 sends.append(self._send(client, target, node_id, ep_id, "ColorControl", "StopMoveStep"))
-                if color_features(node, ep_id) & HUE_SATURATION:
-                    paths += [color_path(ep_id, CURRENT_SATURATION), color_path(ep_id, CURRENT_HUE)]
+                paths.append(color_remaining_time_path(ep_id))
+            paths = [path for path in paths if path in cached]
             await asyncio.gather(*sends)
             hue_moves(hass).discard(target.entity_id)
             halted[target.reported_id] = _Halted(client, node_id, ep_id, paths)
@@ -111,8 +105,8 @@ class MatterStop(Adapter[Request]):
             node_id=node_id, endpoint_id=ep_id, command=make_command(cluster, command, **NO_OVERRIDE)
         )
 
-    async def _read(self, hass: HomeAssistant, target: Target, light: _Halted) -> dict[str, object]:
-        """OnOff and the halted attributes, in a slot of their own, so the gap between two reads holds none."""
+    async def _read(self, hass: HomeAssistant, light: _Halted) -> dict[str, object]:
+        """OnOff and the held RemainingTime attributes, together, in a slot."""
         paths = [onoff_attr_path(light.ep_id), *light.paths]
         async with self.slot(hass):
             values = await asyncio.gather(
@@ -121,21 +115,23 @@ class MatterStop(Adapter[Request]):
             return {path: value.get(path) for path, value in zip(paths, values, strict=True)}
 
     async def _read_back(self, hass: HomeAssistant, target: Target, light: _Halted) -> EntityResult:
-        async def read_twice(_: Target) -> tuple[dict[str, object], dict[str, object]]:
-            first = await self._read(hass, target, light)
-            if first[onoff_attr_path(light.ep_id)] is not True:
-                return first, first  # off: its soft-off restore, if any, still runs
-            cancel_restore(hass, target.entity_id)
-            await asyncio.sleep(READ_GAP_S)
-            return first, await self._read(hass, target, light)
+        async def read(_: Target) -> dict[str, object]:
+            held = await self._read(hass, light)
+            # An on light halts where it is; an off light's soft-off restore, if any, still runs.
+            if held[onoff_attr_path(light.ep_id)] is True:
+                cancel_restore(hass, target.entity_id)
+            return held
 
-        def judge(reads: tuple[dict[str, object], dict[str, object]]) -> EntityResult:
-            first, second = reads
-            if second[onoff_attr_path(light.ep_id)] is not True:
+        def judge(held: dict[str, object]) -> EntityResult:
+            if held[onoff_attr_path(light.ep_id)] is not True:
                 return self.result(target, Status.UNCHANGED, detail="off")
-            if any(first[path] != second[path] for path in light.paths):
-                _LOGGER.debug("%s: still moving after the stop: read %s, then %s", target.reported_id, first, second)
+            # bool is an int: a True is no RemainingTime.
+            remaining = [held[path] for path in light.paths if type(held[path]) is int]
+            if any(value > 0 for value in remaining):
+                _LOGGER.debug("%s: still moving after the stop: read %s", target.reported_id, held)
                 return self.result(target, Status.SENT, detail="still_fading")
-            return self.result(target, Status.CONFIRMED)
+            if remaining and len(remaining) == len(light.paths):
+                return self.result(target, Status.CONFIRMED)
+            return self.result(target, Status.SENT, detail="halt_not_reported")
 
-        return await read_back(self, target, read_twice, judge)
+        return await read_back(self, target, read, judge)
