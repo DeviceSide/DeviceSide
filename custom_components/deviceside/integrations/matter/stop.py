@@ -117,8 +117,9 @@ class MatterStop(Adapter[Request]):
     async def _read_back(self, hass: HomeAssistant, target: Target, light: _Halted) -> EntityResult:
         async def read(_: Target) -> dict[str, object]:
             held = await self._read(hass, light)
+            # An on light halts where it is; an off light's soft-off restore, if any, still runs.
             if held[onoff_attr_path(light.ep_id)] is True:
-                cancel_restore(hass, target.entity_id)  # an off light's soft-off restore, if any, still runs
+                cancel_restore(hass, target.entity_id)
             return held
 
         def judge(held: dict[str, object]) -> EntityResult:

@@ -221,8 +221,10 @@ Control RemainingTime (0x0002) when the node's attribute cache holds each, read 
 is mandatory with the LT feature and Color Control's optional
 ([LevelControl.xml](https://github.com/project-chip/connectedhomeip/blob/0233fac8c37223e88d915addce8e8e034bb8a513/data_model/1.0/clusters/LevelControl.xml#L100-L105),
 [ColorControl.xml](https://github.com/project-chip/connectedhomeip/blob/0233fac8c37223e88d915addce8e8e034bb8a513/data_model/1.0/clusters/ColorControl.xml#L116-L118)).
-The reference server's Stop and StopMoveStep set RemainingTime 0 (research, Q2), and a Move, such as a hue cycle, runs
-with it non-zero until stopped.
+The reference server's Stop and StopMoveStep set RemainingTime 0 (research, Q2). A level transition holds the time left
+([level-control.cpp](https://github.com/project-chip/connectedhomeip/blob/0233fac8c37223e88d915addce8e8e034bb8a513/src/app/clusters/level-control/codegen/level-control.cpp#L491)),
+and a hue cycle 0xFFFF until stopped
+([color-control-server.cpp](https://github.com/project-chip/connectedhomeip/blob/0233fac8c37223e88d915addce8e8e034bb8a513/src/app/clusters/color-control-server/codegen/color-control-server.cpp#L1046-L1050)).
 
 A light that reads off is `unchanged` (`off`): without ExecuteIfOff the server drops a Stop to an off light, and nothing
 fades on one. Its soft-off restore, if one is pending (a soft off that finished before the stop), still runs. A light
