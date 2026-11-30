@@ -118,7 +118,7 @@ class MatterStop(Adapter[Request]):
         async def read(_: Target) -> dict[str, object]:
             held = await self._read(hass, light)
             if held[onoff_attr_path(light.ep_id)] is True:
-                cancel_restore(hass, target.entity_id)  # off: its soft-off restore, if any, still runs
+                cancel_restore(hass, target.entity_id)  # an off light's soft-off restore, if any, still runs
             return held
 
         def judge(held: dict[str, object]) -> EntityResult:
