@@ -8,9 +8,6 @@ Everybody is invited and welcome to contribute.
   integrations. Share your working YAML at Integrations >
   [DeviceSide](https://my.home-assistant.io/redirect/integration/?domain=deviceside) > Configure > Propose a device or
   integration, or [build it yourself](#fast-track-build-it-yourself).
-* **Adopt an integration or device family:** help us build faster by taking on an existing integration (e.g. Matter) or
-  family (e.g. IKEA devices on ZHA). We'll gladly bring you on as a co-maintainer or primary maintainer, depending on
-  how involved you want to be. Open an issue to get in touch.
 * **Test your devices:** if you discover a device that works on DeviceSide and isn't on the
   [compatible list](https://github.com/DeviceSide/DeviceSide/blob/main/docs/device-compatibility.md) or doesn't work as
   expected, please tell us. Go to Integrations >
@@ -23,19 +20,13 @@ Everybody is invited and welcome to contribute.
 
 - **Actions run on devices.** We unlock features that exist on devices and are hard for users to access in HA. We don't
   simulate features with timers or loops in HA.
-- **Features with broad appeal.** We focus on features that users keep asking for in community forums and feature
-  requests, and which are supportable by at least one of the
-  [top-30 Home Assistant integration](https://analytics.home-assistant.io/integrations/). That keeps us focused on
-  features that matter to the most users, while keeping the codebase easy to maintain.
-- **New integrations and entity domains.** We welcome them when they meet the broad appeal criterion above, so the wider
-  HA community benefits.
-- **Feature gaps.** We focus on features that are missing from or unintuitive in HA. We avoid replicating what Core and
-  the automation editor already do well. We also bridge design gaps between HA and upstream integrations (e.g. HS color
-  on Zigbee2MQTT lights).
+- **Focus on gaps.** We focus on features that are missing from or unintuitive in HA. We also bridge design gaps between HA and upstream integrations (e.g. HS color
+  on Zigbee2MQTT lights). We avoid replicating what Core and
+  the automation editor already do well.
 - **Decisions based on evidence.** Between Home Assistant and a device's hardware sit undocumented behaviors and design
   gaps that can easily break a feature, so we test on real devices where possible. A feature we can't test ships to
   everyone when it uses a standard call or one a tested device takes. Features with weak evidence or that risk causing
-  harm (e.g. a plug timer that doesn't toggle reliably) are shipped in Labs
+  harm (e.g. a plug timer that doesn't toggle reliably) ship first in Labs
   ([evidence rules](docs/evidence.md#levels)).
 
 ## Fast track: build it yourself
