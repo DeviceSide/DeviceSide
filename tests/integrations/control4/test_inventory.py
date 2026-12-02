@@ -56,6 +56,7 @@ def group_director(members: str = "101,102,103", no_stop: tuple[int, ...] = ()) 
         if uri.endswith("/properties"):
             rows = {
                 DRIVER_ITEM: [selector("Lights", members), selector("Tracked Light", "", multiselect=False)],
+                198: [selector("Lights", "")],
                 OTHER_DRIVER: [selector("Members", "101")],
                 92: [selector("Linked Lights", "101")],
             }.get(int(uri.split("/")[-2]), [])
@@ -169,12 +170,14 @@ async def test_a_group_with_a_light_that_can_t_stop_moves_its_other_lights_alone
     assert [name for name, _ in director.log if name != "get"] == [command]
 
 
-async def test_a_group_whose_members_cant_be_read_is_a_plain_light(hass, caplog):
+async def test_when_reads_fail_a_tested_group_runs_whole_in_labs_and_other_drivers_lights_are_plain(hass, caplog):
     director = group_director()
     failing(director, "send_get_request")
-    await office(hass, director)
+    entry = await office(hass, director)
 
-    assert not target(hass, "light.office").is_group
+    assert inventory._held(hass)[entry.entry_id].groups == {GROUP: None}
+    assert INTEGRATION.expand_group(hass, target(hass, "light.office")) is None
+    assert "it runs whole, only with Labs on" in caplog.text
     assert "its lights run as plain lights" in caplog.text
     assert "lights not classed by their driver run only with Labs on" in caplog.text
     assert str(DRIVER_ITEM) not in caplog.text
@@ -248,7 +251,6 @@ async def test_an_untested_group_driver_s_group_runs_whole_in_labs_alone(hass):
 
 
 async def test_each_group_of_a_tested_driver_is_read(hass, caplog):
-    """The first group's read says the file is a group driver; the others are read for their members alone."""
     director = group_director()
     entry = control4_entry(hass, director)
     entry.runtime_data.director_all_items = [
@@ -263,5 +265,5 @@ async def test_each_group_of_a_tested_driver_is_read(hass, caplog):
 
     failing(director, "send_get_request", after=1)
     await inventory.load(hass, entry)
-    assert inventory._held(hass)[entry.entry_id].groups == {GROUP: (101, 102, 103)}
-    assert "it runs as a plain light" in caplog.text
+    assert inventory._held(hass)[entry.entry_id].groups == {GROUP: (101, 102, 103), 201: None}
+    assert "it runs whole, only with Labs on" in caplog.text
