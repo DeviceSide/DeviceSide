@@ -56,7 +56,7 @@ driver is its parent item, in core's item list (`runtime_data.director_all_items
 - **Groups.** One properties read (`GET /api/v1/items/<driver>/properties`) per unclassed light driver file: a driver
   with a multi-select `DEVICE_SELECTOR` property is a group driver, listing its members' item ids. A tested one's groups
   (`light_group.c4z`, `zigbee3_light_group.c4z`) are each read; any other's membership is left unknown. A member is the
-  HA light entity with that unique ID; one with none is left out. A group whose read fails runs as a plain light,
+  HA light entity with that unique ID; one with none is left out. A tested group whose read fails is left unknown too,
   logged. Control4's Hue driver can stand for a Hue bridge group, whose members are on the bridge, so it is a plain
   light.
 - **Stops.** Every item's `Navigator Dynamic Capabilities` in one request
@@ -77,7 +77,7 @@ The class keys on what the light's driver says it can do, then on the driver (`c
   that says nothing is unclassed (None).
 
 A light group is classed by its members, so one with a `no_stop` member falls back to its members on a move or a
-stop: the rest run, and that one is refused. Before its entry's inventory has loaded, a light is `other`, Unplaced.
+stop: the rest run, and that one is refused. Before its entry's inventory has loaded, a light is unclassed (None).
 
 ### `fade`
 

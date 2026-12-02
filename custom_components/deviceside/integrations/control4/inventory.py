@@ -119,41 +119,46 @@ async def _properties(director: Any, driver: int) -> list[dict[str, Any]]:
 
 
 async def _load_groups(director: Any, drivers: dict[int, dict[str, Any]], inventory: Inventory) -> None:
-    """One read per unclassed driver file says whether it is a group driver; a tested one's groups are each read for
-    members."""
+    """A tested group driver's groups are each read for members; one read per other driver file says whether it is
+    a group driver."""
     by_file: dict[str, list[tuple[int, int]]] = {}
     for light, driver in sorted(drivers.items()):
         by_file.setdefault(driver.get("filename", ""), []).append((driver["id"], light))
     for file, lights in by_file.items():
         if file in LIGHT_DRIVERS:
             continue
-        first, *rest = lights
+        if file in TESTED_GROUP_DRIVERS:
+            for driver, light in lights:
+                inventory.groups[light] = await _members(director, driver)
+            continue
         try:
-            properties = await _properties(director, first[0])
+            group = members_property(await _properties(director, lights[0][0])) is not None
         except Exception as err:  # noqa: BLE001 - only that driver's lights are left plain lights
             _LOGGER.warning(
                 "A Control4 light driver's properties couldn't be read (%s); its lights run as plain lights",
                 describe(err),
             )
             continue
-        if (name := members_property(properties)) is None:
-            continue
-        if file not in TESTED_GROUP_DRIVERS:
+        if group:
             inventory.groups.update(dict.fromkeys((light for _, light in lights), None))
-            continue
-        inventory.groups[first[1]] = parse_members(properties, name)
-        for driver, light in rest:
-            try:
-                inventory.groups[light] = parse_members(await _properties(director, driver), name)
-            except Exception as err:  # noqa: BLE001 - one group's failure leaves only that group a plain light
-                _LOGGER.warning(
-                    "A Control4 light group's members couldn't be read (%s); it runs as a plain light", describe(err)
-                )
+
+
+async def _members(director: Any, driver: int) -> tuple[int, ...] | None:
+    """A tested group's members; None, so it runs whole in Labs, when they can't be read."""
+    try:
+        properties = await _properties(director, driver)
+        if (name := members_property(properties)) is not None:
+            return parse_members(properties, name)
+    except Exception as err:  # noqa: BLE001 - one group's failure leaves only that group in Labs
+        _LOGGER.warning(
+            "A Control4 light group's members couldn't be read (%s); it runs whole, only with Labs on", describe(err)
+        )
+    return None
 
 
 async def load(hass: HomeAssistant, control4: ConfigEntry) -> None:
-    """Read the entry's groups and stop flags and hold them, replacing what was held for it. A group whose read fails
-    runs as a plain light; a failed capabilities read leaves the stop flags empty."""
+    """Read the entry's groups and stop flags and hold them, replacing what was held for it. A tested group whose read
+    fails runs whole, in Labs; a failed capabilities read leaves the stop flags empty."""
     runtime = getattr(control4, "runtime_data", None)
     director = getattr(runtime, "director", None)
     drivers = light_drivers(getattr(runtime, "director_all_items", None) or [])
