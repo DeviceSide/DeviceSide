@@ -20,9 +20,9 @@ Everybody is invited and welcome to contribute.
 
 - **Actions run on devices.** We unlock features that exist on devices and are hard for users to access in HA. We don't
   simulate features with timers or loops in HA.
-- **Focus on gaps.** We focus on features that are missing from or unintuitive in HA. We also bridge design gaps between HA and upstream integrations (e.g. HS color
-  on Zigbee2MQTT lights). We avoid replicating what Core and
-  the automation editor already do well.
+- **Focus on gaps.** We focus on features that are missing from or unintuitive in HA. We also bridge design gaps between
+  HA and upstream integrations (e.g. HS color on Zigbee2MQTT lights). We avoid replicating what Core and the automation
+  editor already do well.
 - **Decisions based on evidence.** Between Home Assistant and a device's hardware sit undocumented behaviors and design
   gaps that can easily break a feature, so we test on real devices where possible. A feature we can't test ships to
   everyone when it uses a standard call or one a tested device takes. Features with weak evidence or that risk causing
