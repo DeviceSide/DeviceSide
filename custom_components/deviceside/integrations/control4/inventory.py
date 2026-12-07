@@ -147,13 +147,14 @@ async def _members(director: Any, driver: int) -> tuple[int, ...] | None:
     """A tested group's members; None, so it runs whole in Labs, when they can't be read."""
     try:
         properties = await _properties(director, driver)
-        if (name := members_property(properties)) is not None:
-            return parse_members(properties, name)
+        if (name := members_property(properties)) is None:
+            raise ValueError("no members property")
+        return parse_members(properties, name)
     except Exception as err:  # noqa: BLE001 - one group's failure leaves only that group in Labs
         _LOGGER.warning(
             "A Control4 light group's members couldn't be read (%s); it runs whole, only with Labs on", describe(err)
         )
-    return None
+        return None
 
 
 async def load(hass: HomeAssistant, control4: ConfigEntry) -> None:
