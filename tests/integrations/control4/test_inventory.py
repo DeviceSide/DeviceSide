@@ -46,16 +46,19 @@ def capabilities(item: int, stops: bool | None) -> dict:
     return {"id": item, "varName": "Navigator Dynamic Capabilities", "value": {"DynamicCapabilities": dynamic}}
 
 
-def group_director(members: str = "101,102,103", no_stop: tuple[int, ...] = ()) -> FakeDirector:
-    """A Director whose Light Group driver lists `members` and whose `no_stop` lights say they can't stop; every light
-    item reads as the fake's one light."""
+def group_director(members: str | None = "101,102,103", no_stop: tuple[int, ...] = ()) -> FakeDirector:
+    """A Director whose Light Group driver lists `members` (None: it has no members property) and whose `no_stop`
+    lights say they can't stop; every light item reads as the fake's one light."""
     director = FakeDirector()
     variables = director.send_get_request.side_effect
 
     async def get(uri: str) -> str:
         if uri.endswith("/properties"):
             rows = {
-                DRIVER_ITEM: [selector("Lights", members), selector("Tracked Light", "", multiselect=False)],
+                DRIVER_ITEM: [
+                    *([] if members is None else [selector("Lights", members)]),
+                    selector("Tracked Light", "", multiselect=False),
+                ],
                 198: [selector("Lights", "")],
                 OTHER_DRIVER: [selector("Members", "101")],
                 92: [selector("Linked Lights", "101")],
@@ -182,6 +185,13 @@ async def test_when_reads_fail_a_tested_group_runs_whole_in_labs_and_other_drive
     assert "lights not classed by their driver run only with Labs on" in caplog.text
     assert str(DRIVER_ITEM) not in caplog.text
     assert INTEGRATION.capability(hass, target(hass, "light.left")) is None
+
+
+async def test_a_tested_group_with_no_members_property_runs_whole_in_labs(hass, caplog):
+    entry = await office(hass, group_director(members=None))
+
+    assert inventory._held(hass)[entry.entry_id].groups[GROUP] is None
+    assert "no members property" in caplog.text
 
 
 async def test_setup_loads_a_loaded_entry_and_again_when_it_loads(hass, setup_production):
