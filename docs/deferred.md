@@ -40,21 +40,6 @@ its cancel path.
 **Revisit when:**
 - a device report leaves it unclear whether a timed device reads its timer in tenths or seconds.
 
-## Repair notice on a first Labs call
-
-The first Labs call on a device would raise one dismissable Home Assistant repair issue, once per device and action,
-saying the feature is on trial there and linking the device report form, so a Labs item shown only under a card's ⚪
-Labs line still returns a signal. A small `core/` helper called by the dispatcher would raise it
-(`issue_registry.async_create_issue`, `is_persistent=False`, `is_fixable=False`); no adapter changes. First proposed
-as #515, after v0.1.0.
-
-**Why not now:** no evidence yet that the report rate limits lifting Labs flags; the Labs option already asks for
-reports.
-
-**Revisit when:**
-- at the second release after v0.1.0, a Labs class still has no device report;
-- a Labs item that entered with no pass has no device report one release after it shipped.
-
 ## Field lifts checked against a record
 
 The coverage check would ask a field lifted out of Labs (a `labs_fields(...)` entry removed, or a field lifted in
