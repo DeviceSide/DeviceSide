@@ -2163,6 +2163,12 @@ EXCLUDED: tuple[Excluded, ...] = (
 )
 
 KEPT: tuple[Kept, ...] = (
+    # Given Legrand's converter for its relay mode, which sends the standard call in dimmer mode.
+    Kept(
+        "4411C/L4411C/N4411C/NT4411C",
+        Light("BTicino", False, (" Dimmer switch with neutral\u0000\u0000\u0000\u0000",), ()),
+        "ZHC v26.141.0 gave it `tzLegrand.light_state_device_mode_aware` (Koenkk/zigbee-herdsman-converters#13899), which in dimmer mode runs the standard `light_onoff_brightness` unchanged and adds only a `currentLevel` read after an on with no brightness, which DeviceSide never sends; in relay mode (`dimmer_off`), where the module can't dim, a message with `state` sends a plain On or Off",
+    ),
     # Renamed upstream, not changed: a light on an older Zigbee2MQTT keeps the old definition model.
     Kept(
         "503.95",
