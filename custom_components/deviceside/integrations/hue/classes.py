@@ -68,7 +68,10 @@ SET_SCENE_NO_KNOWN_METHOD = {
     # not a call unbuilt. set_scene's failure doesn't harm (Action.failure_harms): a wrong scene shows at once.
     SMART_SCENE: NoKnownMethod(
         what="Hue smart scenes",
-        reason="A smart (All-Day) scene changes with the time of day, so it has no fixed settings to write",
+        reason=(
+            "A smart (All-Day) scene changes with the time of day, so it has no fixed settings to write;"
+            " use scene.turn_on to activate it"
+        ),
         source=_PAGE + "#hue-smart-scenes",
     ),
 }
