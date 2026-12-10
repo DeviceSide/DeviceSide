@@ -106,4 +106,5 @@ when every light is off, as the Hue integration shows it.
 ### Hue smart scenes
 
 A smart (All-Day) scene switches between scenes by time of day, so it has no fixed settings to write. Set scene
-refuses it (`no_known_method`), saying why ([flash-free turn-on](#flash-free-turn-on)).
+refuses it (`no_known_method`), saying why ([flash-free turn-on](#flash-free-turn-on)). Activating one turns the
+room's lights on ([probe](research/2026-12-10-smart-scene-recall-while-off.md)), so use `scene.turn_on` for that.
