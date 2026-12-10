@@ -190,8 +190,9 @@ apart from `raise` and `lower` which are renamed. To migrate to DeviceSide, appl
 * `hue_dimmer.lower` → `deviceside.lower_brightness`
 * `hue_dimmer` → `deviceside`
 
-The fields and responses are the same. Both can run side by side while you switch. Once no automation or script calls
-`hue_dimmer.`, remove the Hue Smooth Dimming integration.
+The fields and responses are the same. One difference: `set_scene` raises an error on a Hue All-Day scene, where Hue
+Smooth Dimming logged a warning and did nothing, as no call can set one. Both can run side by side while you switch.
+Once no automation or script calls `hue_dimmer.`, remove the Hue Smooth Dimming integration.
 
 </details>
 
