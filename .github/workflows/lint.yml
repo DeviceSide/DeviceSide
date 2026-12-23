@@ -95,8 +95,8 @@ jobs:
 
     env:
       # The pre-commit hook's version too: the job fails when they differ.
-      BETTERLEAKS_VERSION: "1.10.1"
-      BETTERLEAKS_SHA256: "c174b42d7aa60caf58c0c3e555c0e4bed01fe6b0d99a412bce777b5af4ce913e"
+      BETTERLEAKS_VERSION: "2.0.3"
+      BETTERLEAKS_SHA256: "08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac"
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -130,5 +130,6 @@ jobs:
           tar -xzf betterleaks.tar.gz -C ~/betterleaks-bin betterleaks
           rm betterleaks.tar.gz
 
+      # Scans HEAD and every ref but notes by default. Never add -v: it sends the secrets found to their providers.
       - name: Scan full history
-        run: ~/betterleaks-bin/betterleaks git . --log-opts=--all --redact --verbose
+        run: ~/betterleaks-bin/betterleaks git . --redact
