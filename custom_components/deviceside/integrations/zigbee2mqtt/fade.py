@@ -304,8 +304,8 @@ async def _publish_fade(
             cache.moving(light_id, attribute, value, value, 0.0, started_at=halt.started_at)
         raise
     finally:
-        for transition in planned.values():
-            pending.pop(id(transition), None)
+        for fade in planned.values():
+            pending.pop(id(fade), None)
 
 
 async def lacks_color(hass: HomeAssistant, request: RampRequest, lights: list[Target]) -> bool:
