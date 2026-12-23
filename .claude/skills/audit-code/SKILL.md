@@ -45,7 +45,8 @@ the `CLAUDE.md` / `AGENTS.md` / README reads (the design or plan docs they point
 **Large**: fan out, then verify. Splitting keeps every file read in full and keeps file dumps out of your own context.
 - Cut it into 3–6 cohesive slices of roughly 1.5–3k source lines (core pipeline, domain rules, adapters/IO, UI/site…),
   plus **one dedicated tests reviewer**. Launch them all, the tests reviewer too, in one batch (one script in Code Mode,
-  parallel tool calls otherwise) as background `general-purpose` agents. Where the harness allows, keep their full
+  parallel tool calls otherwise) as background `general-purpose` agents with `model: "sonnet"` (judgment sits in the
+  §4 verify pass; never haiku). Where the harness allows, keep their full
   reports out of your context and bring back only each reviewer's findings table and good-notes; §4 merges them.
 - Give every reviewer the shared brief below, its file list ("read IN FULL"), and the repo rules from step 2 restated as
   audit criteria.
